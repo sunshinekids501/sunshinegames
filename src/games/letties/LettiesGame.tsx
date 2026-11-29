@@ -43,16 +43,14 @@ export const LettiesGame: React.FC<LettiesGameProps> = ({
       const voices = window.speechSynthesis.getVoices();
       if (!voices || voices.length === 0) return;
 
-      // Find high quality, natural-sounding English voice
-      const naturalVoice =
-        voices.find(v => v.lang.startsWith('en') && (v.name.includes('Natural') || v.name.includes('Online'))) ||
-        voices.find(v => v.lang.startsWith('en') && v.name.includes('Google US English')) ||
-        voices.find(v => v.lang.startsWith('en') && (v.name.includes('Samantha') || v.name.includes('Victoria') || v.name.includes('Karen') || v.name.includes('Jenny'))) ||
+      // Find high quality, cheerful female kid-like voice
+      const childGirlVoice =
+        voices.find(v => v.lang.startsWith('en') && (v.name.includes('Victoria') || v.name.includes('Samantha') || v.name.includes('Karen') || v.name.includes('Jenny') || v.name.includes('Emma') || v.name.includes('Zira') || v.name.includes('Susan') || v.name.includes('Google US English'))) ||
         voices.find(v => v.lang.startsWith('en') && !v.name.includes('eSpeak')) ||
         voices.find(v => v.lang.startsWith('en')) ||
         voices[0];
 
-      preferredVoiceRef.current = naturalVoice;
+      preferredVoiceRef.current = childGirlVoice;
     };
 
     updateVoice();
@@ -68,7 +66,7 @@ export const LettiesGame: React.FC<LettiesGameProps> = ({
 
   const currentPuzzle: WordPuzzle = categoryPuzzles[currentPuzzleIndex] || categoryPuzzles[0] || WORD_PUZZLES[0];
 
-  // Helper for natural, child-friendly speech
+  // Helper for natural, cheerful kid girl speech
   const speakSpeech = (text: string, options: { pitch?: number; rate?: number } = {}) => {
     if (!stats.soundEnabled) return;
     try {
@@ -77,8 +75,8 @@ export const LettiesGame: React.FC<LettiesGameProps> = ({
         // Lowercase text to prevent TTS from spelling acronyms (e.g. "SUN" -> "s-u-n")
         // and saying "capital" for single letters (e.g. "R" -> "capital r")
         const utterance = new SpeechSynthesisUtterance(text.toLowerCase());
-        utterance.rate = options.rate ?? 0.82; // Slightly slower, more natural cadence
-        utterance.pitch = options.pitch ?? 1.1; // Warm, cheerful pitch
+        utterance.rate = options.rate ?? 0.85; // Natural child cadence
+        utterance.pitch = options.pitch ?? 1.35; // Cheerful girl kid pitch
 
         if (preferredVoiceRef.current) {
           utterance.voice = preferredVoiceRef.current;
@@ -212,13 +210,21 @@ export const LettiesGame: React.FC<LettiesGameProps> = ({
     setIsWordSuccess(true);
     playPopSound(1.4);
 
-    // Point 2: Speak the word clearly first, then wait 800ms before saying "yay" so yay never cuts off the word!
-    speakSpeech(currentPuzzle.word.toLowerCase(), { rate: 0.82, pitch: 1.1 });
+    // Speak the word clearly first, then wait 800ms before saying celebratory phrase so it never cuts off the word!
+    speakSpeech(currentPuzzle.word.toLowerCase(), { rate: 0.85, pitch: 1.35 });
+
+    const wordLower = currentPuzzle.word.toLowerCase();
+    const celebratoryPhrases = [
+      `Yay! You spelled ${wordLower}, great job!`,
+      `Woohoo! You spelled ${wordLower}, you are a super star!`,
+      `Awesome! You spelled ${wordLower}, high five!`
+    ];
+    const chosenPhrase = celebratoryPhrases[Math.floor(Math.random() * celebratoryPhrases.length)];
 
     setTimeout(() => {
-      speakSpeech(`Yay! You spelled ${currentPuzzle.word.toLowerCase()}! Great job!`, {
-        rate: 0.82,
-        pitch: 1.12
+      speakSpeech(chosenPhrase, {
+        rate: 0.85,
+        pitch: 1.38
       });
     }, 800);
 
