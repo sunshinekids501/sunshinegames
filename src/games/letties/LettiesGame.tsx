@@ -17,32 +17,13 @@ interface TileItem {
   used: boolean;
 }
 
-function shuffleArray<T>(items: T[]): T[] {
-  const copy = [...items];
-  for (let i = copy.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [copy[i], copy[j]] = [copy[j], copy[i]];
-  }
-  return copy;
-}
-
 export const LettiesGame: React.FC<LettiesGameProps> = ({
   stats,
   onUpdateStats,
   onBackToHub,
   onOpenStickers
 }) => {
-  const [shuffledCategories] = useState(() => shuffleArray(CATEGORIES));
-  const [selectedCategory, setSelectedCategory] = useState<'animals' | 'food' | 'nature'>(
-    () => shuffledCategories[0].id
-  );
-  const [puzzlesByCategory, setPuzzlesByCategory] = useState<
-    Record<'animals' | 'food' | 'nature', WordPuzzle[]>
-  >(() => ({
-    animals: shuffleArray(WORD_PUZZLES.filter(p => p.category === 'animals')),
-    food: shuffleArray(WORD_PUZZLES.filter(p => p.category === 'food')),
-    nature: shuffleArray(WORD_PUZZLES.filter(p => p.category === 'nature')),
-  }));
+  const [selectedCategory, setSelectedCategory] = useState<'animals' | 'food' | 'nature'>('animals');
   const [currentPuzzleIndex, setCurrentPuzzleIndex] = useState(0);
   const [selectedTiles, setSelectedTiles] = useState<string[]>([]);
   const [availableTiles, setAvailableTiles] = useState<TileItem[]>([]);
@@ -54,11 +35,6 @@ export const LettiesGame: React.FC<LettiesGameProps> = ({
 
   // Best voice caching
   const preferredVoiceRef = useRef<SpeechSynthesisVoice | null>(null);
-
-  // Ensure scroll is at the top when mounting
-  useEffect(() => {
-    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
-  }, []);
 
   // Initialize and select the best natural, cheerful voice available
   useEffect(() => {
@@ -83,10 +59,10 @@ export const LettiesGame: React.FC<LettiesGameProps> = ({
     }
   }, []);
 
-  // Use randomized puzzle sequence for chosen category
+  // Filter puzzles by chosen category
   const categoryPuzzles = useMemo(() => {
-    return puzzlesByCategory[selectedCategory] || [];
-  }, [puzzlesByCategory, selectedCategory]);
+    return WORD_PUZZLES.filter(p => p.category === selectedCategory);
+  }, [selectedCategory]);
 
   const currentPuzzle: WordPuzzle = categoryPuzzles[currentPuzzleIndex] || categoryPuzzles[0] || WORD_PUZZLES[0];
 
@@ -165,7 +141,7 @@ export const LettiesGame: React.FC<LettiesGameProps> = ({
 
     // Read the word instruction smoothly
     speakSpeech(`Spell the word ${currentPuzzle.word.toLowerCase()}`);
-  }, [currentPuzzle, currentPuzzleIndex, selectedCategory]);
+  }, [currentPuzzleIndex, selectedCategory]);
 
   // Handle tile tap
   const handleTileClick = (tileId: string, text: string) => {
@@ -305,23 +281,20 @@ export const LettiesGame: React.FC<LettiesGameProps> = ({
 
   // Category navigation handlers
   const handleRestartCategory = () => {
-    setPuzzlesByCategory(prev => ({
-      ...prev,
-      [selectedCategory]: shuffleArray(prev[selectedCategory])
-    }));
     setIsCategoryComplete(false);
     setCurrentPuzzleIndex(0);
   };
-
-  const currentCatIdx = shuffledCategories.findIndex(c => c.id === selectedCategory);
-  const currentCategoryInfo = shuffledCategories[currentCatIdx] || shuffledCategories[0];
-  const nextCategoryInfo = shuffledCategories[(currentCatIdx + 1) % shuffledCategories.length] || shuffledCategories[0];
 
   const handleNextCategory = () => {
-    setSelectedCategory(nextCategoryInfo.id);
+    const currentCatObj = CATEGORIES.find(c => c.id === selectedCategory);
+    const nextId = currentCatObj?.nextCategory || 'animals';
+    setSelectedCategory(nextId);
     setCurrentPuzzleIndex(0);
     setIsCategoryComplete(false);
   };
+
+  const currentCategoryInfo = CATEGORIES.find(c => c.id === selectedCategory) || CATEGORIES[0];
+  const nextCategoryInfo = CATEGORIES.find(c => c.id === currentCategoryInfo.nextCategory) || CATEGORIES[0];
 
   return (
     <div className="max-w-4xl mx-auto px-4 py-4 md:py-6">
@@ -355,7 +328,7 @@ export const LettiesGame: React.FC<LettiesGameProps> = ({
 
       {/* Category Tabs */}
       <div className="flex flex-wrap justify-center gap-2 mb-6">
-        {shuffledCategories.map(cat => (
+        {CATEGORIES.map(cat => (
           <button
             key={cat.id}
             onClick={() => {
