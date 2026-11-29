@@ -1,0 +1,59 @@
+import { GameDefinition } from '../types/game';
+
+export const GAMES: GameDefinition[] = [
+  {
+    id: 'letties',
+    title: 'Letties',
+    description: 'Combine colorful tile parts to build simple 3-5 letter words with natural phonics audio and sticker rewards!',
+    age: 'Ages 4-6',
+    icon: '🧩',
+    color: 'bg-amber-400 hover:bg-amber-500 border-amber-600',
+    badge: 'Available Now',
+    isAvailable: true
+  },
+  {
+    id: 'animal-word-hunt',
+    title: 'Animal Word Hunt',
+    description: 'Touch and drag across letter grids to discover hidden animal names, reveal cute illustrations, and win stickers!',
+    age: 'Ages 5-7',
+    icon: '🦁',
+    color: 'bg-emerald-400 hover:bg-emerald-500 border-emerald-600',
+    badge: 'New Game!',
+    isAvailable: true
+  },
+  {
+    id: 'letter-match',
+    title: 'Letter Match & Phonics Pop',
+    description: 'Pop balloons and match upper and lowercase letters with fun animal sound effects.',
+    age: 'Ages 3-5',
+    icon: '🎈',
+    color: 'bg-blue-300 border-blue-400',
+    badge: 'Coming Soon',
+    isAvailable: false
+  },
+  {
+    id: 'number-train',
+    title: 'Number Train Counting',
+    description: 'Load colorful animals onto the train cars while learning to count from 1 to 10!',
+    age: 'Ages 4-6',
+    icon: '🚂',
+    color: 'bg-emerald-300 border-emerald-400',
+    badge: 'Coming Soon',
+    isAvailable: false
+  },
+  {
+    id: 'animal-memory',
+    title: 'Animal Friends Memory',
+    description: 'Flip cards and match cute animal pairs with cheerful musical chimes.',
+    age: 'Ages 3-5',
+    icon: '🦁',
+    color: 'bg-purple-300 border-purple-400',
+    badge: 'Coming Soon',
+    isAvailable: false
+  }
+];
+
+export function pickRandomAvailableGame(): GameDefinition {
+  const available = GAMES.filter(g => g.isAvailable);
+  return available[Math.floor(Math.random() * available.length)] || GAMES[0];
+}

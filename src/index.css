@@ -1,12 +1,33 @@
 @import "tailwindcss";
 
 @layer base {
-  body {
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    max-width: 100vw;
+    overflow-x: hidden;
+    overscroll-behavior-x: none;
+    touch-action: pan-y;
+    -webkit-text-size-adjust: 100%;
     font-family: 'Quicksand', sans-serif;
+  }
+  #root {
+    width: 100%;
+    max-width: 100vw;
+    overflow-x: hidden;
   }
   h1, h2, h3, h4, .font-heading {
     font-family: 'Fredoka', cursive, sans-serif;
   }
+}
+
+.touch-game-grid {
+  touch-action: none !important;
+  -webkit-touch-callout: none !important;
+  -webkit-user-select: none !important;
+  user-select: none !important;
+  overscroll-behavior: none !important;
 }
 
 @keyframes float {

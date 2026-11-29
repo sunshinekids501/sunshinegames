@@ -69,10 +69,62 @@ export const ANIMAL_LEVELS: LevelConfig[] = [
     id: 5,
     title: 'Safari Grandmasters',
     theme: 'bg-purple-100 text-purple-900 border-purple-300',
-    gridSize: 6,
+    gridSize: 8,
     words: ['ELEPHANT', 'GIRAFFE', 'RABBIT']
   }
 ];
+
+function shuffleArray<T>(items: T[]): T[] {
+  const copy = [...items];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+const LEVEL_THEMES = [
+  { title: 'Sunny Meadow', theme: 'bg-emerald-100 text-emerald-900 border-emerald-300' },
+  { title: 'Happy Barnyard', theme: 'bg-amber-100 text-amber-900 border-amber-300' },
+  { title: 'Wild Safari', theme: 'bg-orange-100 text-orange-900 border-orange-300' },
+  { title: 'Jungle Explorers', theme: 'bg-lime-100 text-lime-900 border-lime-300' },
+  { title: 'Grand Animal Quest', theme: 'bg-purple-100 text-purple-900 border-purple-300' }
+];
+
+export function createRandomizedLevels(): LevelConfig[] {
+  const allAnimals = Object.keys(ANIMAL_DICTIONARY);
+  const shortAnimals = shuffleArray(allAnimals.filter(w => w.length <= 5));
+  const sixLetterAnimals = shuffleArray(allAnimals.filter(w => w.length === 6));
+  const longAnimals = shuffleArray(allAnimals.filter(w => w.length >= 7));
+
+  const level1Words = shortAnimals.slice(0, 4);
+  const level2Words = shortAnimals.slice(4, 8);
+
+  const mediumPool = shuffleArray([...shortAnimals.slice(8), ...sixLetterAnimals]);
+  const level3Words = mediumPool.slice(0, 4);
+  const level4Words = mediumPool.slice(4, 8);
+
+  const level5Pool = shuffleArray([...longAnimals, ...mediumPool.slice(8)]);
+  const level5Words = level5Pool.slice(0, 4);
+
+  const wordSets = [
+    { gridSize: 5, words: level1Words },
+    { gridSize: 5, words: level2Words },
+    { gridSize: 6, words: level3Words },
+    { gridSize: 6, words: level4Words },
+    { gridSize: 8, words: level5Words }
+  ];
+
+  const shuffledThemes = shuffleArray(LEVEL_THEMES);
+
+  return wordSets.map((set, idx) => ({
+    id: idx + 1,
+    title: shuffledThemes[idx].title,
+    theme: shuffledThemes[idx].theme,
+    gridSize: set.gridSize,
+    words: shuffleArray(set.words)
+  }));
+}
 
 export interface GridCell {
   char: string;
@@ -90,8 +142,7 @@ export interface GeneratedPuzzle {
   placedWords: PlacedWord[];
 }
 
-export function generatePuzzle(level: LevelConfig): GeneratedPuzzle {
-  const size = level.gridSize;
+function tryPlaceAllWords(size: number, words: string[]): GeneratedPuzzle | null {
   const grid: string[][] = Array(size).fill(null).map(() => Array(size).fill(''));
   const placedWords: PlacedWord[] = [];
 
@@ -103,14 +154,17 @@ export function generatePuzzle(level: LevelConfig): GeneratedPuzzle {
     { r: -1, c: 0 }  // Vertical up (column)
   ];
 
-  for (const word of level.words) {
+  // Place longer words first for higher success rate
+  const sortedWords = [...words].sort((a, b) => b.length - a.length);
+
+  for (const word of sortedWords) {
     let placed = false;
     let attempts = 0;
 
-    while (!placed && attempts < 100) {
+    while (!placed && attempts < 150) {
       attempts++;
       const dir = directions[Math.floor(Math.random() * directions.length)];
-      
+
       const minR = dir.r === -1 ? word.length - 1 : 0;
       const maxR = dir.r === 1 ? size - word.length + 1 : size;
       const minC = dir.c === -1 ? word.length - 1 : 0;
@@ -148,31 +202,44 @@ export function generatePuzzle(level: LevelConfig): GeneratedPuzzle {
       }
     }
 
-    // Fallback placement: horizontal row
     if (!placed) {
-      let r = 0;
-      while (r < size) {
-        let fits = true;
-        for (let c = 0; c < word.length && c < size; c++) {
-          if (grid[r][c] !== '' && grid[r][c] !== word[c]) {
-            fits = false;
-            break;
-          }
-        }
-        if (fits && word.length <= size) {
-          const path: { row: number; col: number }[] = [];
-          for (let c = 0; c < word.length; c++) {
-            grid[r][c] = word[c];
-            path.push({ row: r, col: c });
-          }
-          placedWords.push({ word, path });
-          placed = true;
-          break;
-        }
-        r++;
+      return null;
+    }
+  }
+
+  const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  for (let r = 0; r < size; r++) {
+    for (let c = 0; c < size; c++) {
+      if (!grid[r][c]) {
+        grid[r][c] = alphabet[Math.floor(Math.random() * alphabet.length)];
       }
     }
   }
+
+  return { grid, placedWords };
+}
+
+export function generatePuzzle(level: LevelConfig): GeneratedPuzzle {
+  const size = level.gridSize;
+
+  for (let attempt = 0; attempt < 40; attempt++) {
+    const result = tryPlaceAllWords(size, level.words);
+    if (result) {
+      return result;
+    }
+  }
+
+  // Deterministic safe fallback (place each word in its own row)
+  const grid: string[][] = Array(size).fill(null).map(() => Array(size).fill(''));
+  const placedWords: PlacedWord[] = [];
+  level.words.slice(0, size).forEach((word, rowIdx) => {
+    const path: { row: number; col: number }[] = [];
+    for (let c = 0; c < word.length && c < size; c++) {
+      grid[rowIdx][c] = word[c];
+      path.push({ row: rowIdx, col: c });
+    }
+    placedWords.push({ word, path });
+  });
 
   const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
   for (let r = 0; r < size; r++) {
