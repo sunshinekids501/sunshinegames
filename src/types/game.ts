@@ -1,4 +1,4 @@
-export type GameId = 'word-quartiles' | 'letter-match' | 'number-train' | 'animal-memory';
+export type GameId = 'letties' | 'word-quartiles' | 'letter-match' | 'number-train' | 'animal-memory';
 
 export interface GameDefinition {
   id: GameId;
@@ -17,7 +17,8 @@ export interface WordPuzzle {
   category: 'animals' | 'food' | 'nature';
   categoryLabel: string;
   emoji: string;
-  tiles: string[]; // e.g. ['CA', 'T'] or ['D', 'O', 'G']
+  correctTiles: string[]; // The exact tiles that form the word, e.g. ['CA', 'T']
+  distractorPool: string[]; // Distractor tiles, 2 will be chosen per puzzle
   hint: string;
 }
 

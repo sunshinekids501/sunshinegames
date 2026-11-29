@@ -3,7 +3,7 @@ import { GameId, UserStats } from './types/game';
 import { Navbar } from './components/Navbar';
 import { GameHub } from './components/GameHub';
 import { RewardStickersModal } from './components/RewardStickersModal';
-import { WordQuartilesGame } from './games/word-quartiles/WordQuartilesGame';
+import { LettiesGame } from './games/letties/LettiesGame';
 
 export default function App() {
   const [activeGameId, setActiveGameId] = useState<GameId | 'hub'>('hub');
@@ -45,6 +45,7 @@ export default function App() {
         onToggleSound={toggleSound}
         onOpenStickers={() => setIsStickersModalOpen(true)}
         stickerCount={stats.earnedStickers.length}
+        onSelectLetties={() => setActiveGameId('letties')}
       />
 
       {/* Main Content View */}
@@ -58,8 +59,8 @@ export default function App() {
           />
         )}
 
-        {activeGameId === 'word-quartiles' && (
-          <WordQuartilesGame
+        {(activeGameId === 'letties' || activeGameId === 'word-quartiles') && (
+          <LettiesGame
             stats={stats}
             onUpdateStats={handleUpdateStats}
             onBackToHub={() => setActiveGameId('hub')}
@@ -72,7 +73,7 @@ export default function App() {
 
       {/* Footer */}
       <footer className="text-center py-6 text-xs text-slate-400 border-t border-amber-200 mt-auto bg-white/50">
-        TinyTots Arcade & Phonics Quartiles · Designed for 5-Year-Old Kids with 💖
+        TinyTots Arcade & Letties · Designed for 5-Year-Old Kids with 💖
       </footer>
 
       {/* Sticker Book Modal */}

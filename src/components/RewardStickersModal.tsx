@@ -1,5 +1,5 @@
 import React from 'react';
-import { REWARD_STICKERS } from '../games/word-quartiles/wordData';
+import { REWARD_STICKERS } from '../games/letties/wordData';
 import { X, Trophy, Sparkles } from 'lucide-react';
 
 interface RewardStickersModalProps {

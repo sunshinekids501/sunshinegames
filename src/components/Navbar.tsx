@@ -6,13 +6,15 @@ interface NavbarProps {
   onToggleSound: () => void;
   onOpenStickers: () => void;
   stickerCount: number;
+  onSelectLetties?: () => void;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
   soundEnabled,
   onToggleSound,
   onOpenStickers,
-  stickerCount
+  stickerCount,
+  onSelectLetties
 }) => {
   return (
     <header className="flex items-center justify-between gap-8 px-6 py-4 bg-white/80 backdrop-blur-md border-b-2 border-amber-200 sticky top-0 z-50">
@@ -27,7 +29,18 @@ export const Navbar: React.FC<NavbarProps> = ({
       {/* Zone 2: 4-5 concise single-line text navigation links */}
       <nav className="hidden md:flex items-center gap-6 text-sm font-bold text-slate-600">
         <a href="#games" className="hover:text-amber-600 transition-colors whitespace-nowrap shrink-0">Games Hub</a>
-        <a href="#quartiles" className="hover:text-amber-600 transition-colors whitespace-nowrap shrink-0">Word Quartiles</a>
+        <a
+          href="#letties"
+          onClick={(e) => {
+            if (onSelectLetties) {
+              e.preventDefault();
+              onSelectLetties();
+            }
+          }}
+          className="hover:text-amber-600 transition-colors whitespace-nowrap shrink-0 font-bold text-amber-700"
+        >
+          Letties
+        </a>
         <a href="#stickers" onClick={(e) => { e.preventDefault(); onOpenStickers(); }} className="hover:text-amber-600 transition-colors whitespace-nowrap shrink-0">Sticker Book</a>
         <a href="#parents" className="hover:text-amber-600 transition-colors whitespace-nowrap shrink-0">For Parents</a>
       </nav>

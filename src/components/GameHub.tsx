@@ -11,9 +11,9 @@ interface GameHubProps {
 
 const GAMES: GameDefinition[] = [
   {
-    id: 'word-quartiles',
-    title: 'Word Quartiles Kids',
-    description: 'Combine colorful tile parts to build simple 3-5 letter words with phonics sound effects and sticker rewards!',
+    id: 'letties',
+    title: 'Letties',
+    description: 'Combine colorful tile parts to build simple 3-5 letter words with natural phonics audio and sticker rewards!',
     age: 'Ages 4-6',
     icon: '🧩',
     color: 'bg-amber-400 hover:bg-amber-500 border-amber-600',
@@ -78,11 +78,11 @@ export const GameHub: React.FC<GameHubProps> = ({
 
           <div className="flex flex-wrap items-center gap-4">
             <button
-              onClick={() => onSelectGame('word-quartiles')}
+              onClick={() => onSelectGame('letties')}
               className="px-8 py-4 bg-white text-amber-900 hover:bg-amber-50 rounded-2xl font-heading font-bold text-lg shadow-lg transition-transform hover:scale-105 border-b-4 border-amber-200 cursor-pointer flex items-center gap-3"
             >
               <Play className="w-6 h-6 fill-amber-900 text-amber-900" />
-              <span>Play Word Quartiles Now!</span>
+              <span>Play Letties Now!</span>
             </button>
 
             <button
@@ -186,7 +186,7 @@ export const GameHub: React.FC<GameHubProps> = ({
             <h2 className="text-2xl font-heading font-bold text-slate-800">For Parents & Educators</h2>
           </div>
           <p className="text-slate-600 mb-4 leading-relaxed">
-            TinyTots Arcade is designed specifically for 5-year-old children to build early reading confidence. Inspired by word puzzle mechanics, <strong>Word Quartiles Kids</strong> breaks down 3-5 letter words (animals, foods, nature) into phonics chunks. When tapped, built-in speech synthesis reads the phonics and words aloud to reinforce letter-sound recognition.
+            TinyTots Arcade is designed specifically for 5-year-old children to build early reading confidence. <strong>Letties</strong> breaks down 3-5 letter words (animals, foods, nature) into phonics tile chunks. When tapped, built-in natural speech synthesis reads the phonics and words aloud to reinforce letter-sound recognition.
           </p>
           <div className="flex flex-wrap gap-4 text-sm font-bold text-amber-800 bg-amber-50 p-4 rounded-2xl border border-amber-200">
             <span>✨ 3-5 Letter Words</span>
