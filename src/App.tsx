@@ -4,6 +4,7 @@ import { Navbar } from './components/Navbar';
 import { GameHub } from './components/GameHub';
 import { RewardStickersModal } from './components/RewardStickersModal';
 import { LettiesGame } from './games/letties/LettiesGame';
+import { AnimalWordHuntGame } from './games/animal-word-hunt/AnimalWordHuntGame';
 
 export default function App() {
   const [activeGameId, setActiveGameId] = useState<GameId | 'hub'>('hub');
@@ -68,7 +69,14 @@ export default function App() {
           />
         )}
 
-        {/* Future modular game routes can be easily added here */}
+        {activeGameId === 'animal-word-hunt' && (
+          <AnimalWordHuntGame
+            stats={stats}
+            onUpdateStats={handleUpdateStats}
+            onBackToHub={() => setActiveGameId('hub')}
+            onOpenStickers={() => setIsStickersModalOpen(true)}
+          />
+        )}
       </main>
 
       {/* Footer */}

@@ -21,6 +21,16 @@ const GAMES: GameDefinition[] = [
     isAvailable: true
   },
   {
+    id: 'animal-word-hunt',
+    title: 'Animal Word Hunt',
+    description: 'Touch and drag across letter grids to discover hidden animal names, reveal cute illustrations, and win stickers!',
+    age: 'Ages 5-7',
+    icon: '🦁',
+    color: 'bg-emerald-400 hover:bg-emerald-500 border-emerald-600',
+    badge: 'New Game!',
+    isAvailable: true
+  },
+  {
     id: 'letter-match',
     title: 'Letter Match & Phonics Pop',
     description: 'Pop balloons and match upper and lowercase letters with fun animal sound effects.',

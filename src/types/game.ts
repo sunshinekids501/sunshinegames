@@ -1,4 +1,4 @@
-export type GameId = 'letties' | 'word-quartiles' | 'letter-match' | 'number-train' | 'animal-memory';
+export type GameId = 'letties' | 'word-quartiles' | 'animal-word-hunt' | 'letter-match' | 'number-train' | 'animal-memory';
 
 export interface GameDefinition {
   id: GameId;
