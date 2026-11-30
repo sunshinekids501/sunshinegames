@@ -3,6 +3,7 @@ import { WORD_PUZZLES, CATEGORIES, REWARD_STICKERS } from './wordData';
 import { WordPuzzle, UserStats } from '../../types/game';
 import { Volume2, Sparkles, Trophy, RotateCcw, ArrowLeft, Lightbulb, Star, ArrowRight, Home } from 'lucide-react';
 import confetti from 'canvas-confetti';
+import { speak, stopSpeech } from '../../utils/speech';
 
 interface LettiesGameProps {
   stats: UserStats;
@@ -31,32 +32,16 @@ export const LettiesGame: React.FC<LettiesGameProps> = ({
   const [isWordSuccess, setIsWordSuccess] = useState<boolean>(false);
   const [isCategoryComplete, setIsCategoryComplete] = useState<boolean>(false);
   const [showHint, setShowHint] = useState<boolean>(false);
+  const [isTryAgain, setIsTryAgain] = useState<boolean>(false);
   const [unlockedStickerPopup, setUnlockedStickerPopup] = useState<string | null>(null);
 
-  // Best voice caching
-  const preferredVoiceRef = useRef<SpeechSynthesisVoice | null>(null);
+  const soundEnabledRef = useRef<boolean>(stats.soundEnabled);
+  soundEnabledRef.current = stats.soundEnabled;
 
-  // Initialize and select the best natural, cheerful voice available
   useEffect(() => {
-    const updateVoice = () => {
-      if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
-      const voices = window.speechSynthesis.getVoices();
-      if (!voices || voices.length === 0) return;
-
-      // Find high quality, cheerful female kid-like voice
-      const childGirlVoice =
-        voices.find(v => v.lang.startsWith('en') && (v.name.includes('Victoria') || v.name.includes('Samantha') || v.name.includes('Karen') || v.name.includes('Jenny') || v.name.includes('Emma') || v.name.includes('Zira') || v.name.includes('Susan') || v.name.includes('Google US English'))) ||
-        voices.find(v => v.lang.startsWith('en') && !v.name.includes('eSpeak')) ||
-        voices.find(v => v.lang.startsWith('en')) ||
-        voices[0];
-
-      preferredVoiceRef.current = childGirlVoice;
+    return () => {
+      stopSpeech();
     };
-
-    updateVoice();
-    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-      window.speechSynthesis.onvoiceschanged = updateVoice;
-    }
   }, []);
 
   // Filter puzzles by chosen category
@@ -66,26 +51,14 @@ export const LettiesGame: React.FC<LettiesGameProps> = ({
 
   const currentPuzzle: WordPuzzle = categoryPuzzles[currentPuzzleIndex] || categoryPuzzles[0] || WORD_PUZZLES[0];
 
-  // Helper for natural, cheerful kid girl speech
+  // Shared kindergarten-teacher speech helper
+  // Lowercase text prevents TTS from spelling acronyms (e.g. "SUN" -> "s-u-n")
+  // or saying "capital" for single letters (e.g. "R" -> "capital r")
   const speakSpeech = (text: string, options: { pitch?: number; rate?: number } = {}) => {
-    if (!stats.soundEnabled) return;
-    try {
-      if ('speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
-        // Lowercase text to prevent TTS from spelling acronyms (e.g. "SUN" -> "s-u-n")
-        // and saying "capital" for single letters (e.g. "R" -> "capital r")
-        const utterance = new SpeechSynthesisUtterance(text.toLowerCase());
-        utterance.rate = options.rate ?? 0.85; // Natural child cadence
-        utterance.pitch = options.pitch ?? 1.35; // Cheerful girl kid pitch
-
-        if (preferredVoiceRef.current) {
-          utterance.voice = preferredVoiceRef.current;
-        }
-        window.speechSynthesis.speak(utterance);
-      }
-    } catch (e) {
-      console.error('Speech synthesis error:', e);
-    }
+    speak(text.toLowerCase(), {
+      enabled: soundEnabledRef.current,
+      ...options
+    });
   };
 
   // Play satisfying Web Audio pop sound
@@ -136,6 +109,7 @@ export const LettiesGame: React.FC<LettiesGameProps> = ({
     setSelectedTiles([]);
     setIsWordSuccess(false);
     setShowHint(false);
+    setIsTryAgain(false);
     setUnlockedStickerPopup(null);
     setMessage(`Spell ${currentPuzzle.word.toLowerCase()}! ${currentPuzzle.emoji}`);
 
@@ -149,10 +123,11 @@ export const LettiesGame: React.FC<LettiesGameProps> = ({
     if (isWordSuccess || selectedTiles.length >= currentPuzzle.correctTiles.length) return;
 
     playPopSound(1.1);
+    setIsTryAgain(false);
 
     // Point 3: If tile has more than one letter (e.g. CA, DO, FRO), spell out each letter individually
     const phoneticSpeechText = text.length > 1 ? text.split('').join(' ') : text.toLowerCase();
-    speakSpeech(phoneticSpeechText, { rate: 0.78, pitch: 1.1 });
+    speakSpeech(phoneticSpeechText, { rate: 0.8 });
 
     // Mark tile as used in available pool
     setAvailableTiles(prev => prev.map(t => (t.id === tileId ? { ...t, used: true } : t)));
@@ -163,16 +138,16 @@ export const LettiesGame: React.FC<LettiesGameProps> = ({
     const formedString = newSelected.join('');
     if (formedString === currentPuzzle.word) {
       // User tapped final correct tile:
-      // Let tile spelling complete, then trigger success celebration
+      // Let tile spelling complete, then trigger visual + spoken word celebration
       setTimeout(() => {
         handleSuccess();
       }, 500);
     } else if (newSelected.length === currentPuzzle.correctTiles.length) {
-      // All boxes filled but incorrect word
+      // All boxes filled but incorrect word — gentle visual feedback, never discouraging
       setTimeout(() => {
+        setIsTryAgain(true);
         setMessage('Oops! Almost! Try again! 🌟');
-        speakSpeech('Oops, try again!');
-      }, 350);
+      }, 300);
     }
   };
 
@@ -180,6 +155,8 @@ export const LettiesGame: React.FC<LettiesGameProps> = ({
   const handleRemoveSelectedTile = (index: number) => {
     if (isWordSuccess) return;
     playPopSound(0.9);
+    setIsTryAgain(false);
+    setMessage(`Spell ${currentPuzzle.word.toLowerCase()}! ${currentPuzzle.emoji}`);
     const removedText = selectedTiles[index];
     const newSelected = selectedTiles.filter((_, i) => i !== index);
     setSelectedTiles(newSelected);
@@ -200,6 +177,7 @@ export const LettiesGame: React.FC<LettiesGameProps> = ({
   // Reset tiles
   const handleClear = () => {
     playPopSound(0.85);
+    setIsTryAgain(false);
     setSelectedTiles([]);
     setAvailableTiles(prev => prev.map(t => ({ ...t, used: false })));
     setMessage(`Spell ${currentPuzzle.word.toLowerCase()}! ${currentPuzzle.emoji}`);
@@ -208,25 +186,11 @@ export const LettiesGame: React.FC<LettiesGameProps> = ({
   // Handle word solved
   const handleSuccess = () => {
     setIsWordSuccess(true);
+    setIsTryAgain(false);
     playPopSound(1.4);
 
-    // Speak the word clearly first, then wait 800ms before saying celebratory phrase so it never cuts off the word!
-    speakSpeech(currentPuzzle.word.toLowerCase(), { rate: 0.85, pitch: 1.35 });
-
-    const wordLower = currentPuzzle.word.toLowerCase();
-    const celebratoryPhrases = [
-      `Yay! You spelled ${wordLower}, great job!`,
-      `Woohoo! You spelled ${wordLower}, you are a super star!`,
-      `Awesome! You spelled ${wordLower}, high five!`
-    ];
-    const chosenPhrase = celebratoryPhrases[Math.floor(Math.random() * celebratoryPhrases.length)];
-
-    setTimeout(() => {
-      speakSpeech(chosenPhrase, {
-        rate: 0.85,
-        pitch: 1.38
-      });
-    }, 800);
+    // Speak the completed word clearly; stars, confetti & card celebrate visually
+    speakSpeech(currentPuzzle.word.toLowerCase());
 
     // Celebration confetti
     try {
@@ -266,7 +230,7 @@ export const LettiesGame: React.FC<LettiesGameProps> = ({
     } else {
       // Reached the end of the category!
       setIsCategoryComplete(true);
-      speakSpeech(`Hooray! You finished all words in ${currentPuzzle.categoryLabel}!`, { rate: 0.88, pitch: 1.05 });
+      speakSpeech(`Hooray! You finished all words in ${currentPuzzle.categoryLabel}!`);
       try {
         confetti({
           particleCount: 120,
@@ -412,7 +376,7 @@ export const LettiesGame: React.FC<LettiesGameProps> = ({
           /* Active Word Puzzle Play View */
           <div>
             {/* Sub-header: Category & Audio Replay */}
-            <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center justify-between mb-3">
               <div className="flex items-center gap-2">
                 <span className="bg-amber-100 text-amber-800 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider border border-amber-300">
                   {currentPuzzle.categoryLabel}
@@ -432,6 +396,14 @@ export const LettiesGame: React.FC<LettiesGameProps> = ({
               </button>
             </div>
 
+            {/* Animated Category Progress Bar */}
+            <div className="w-full h-2 bg-amber-100 rounded-full overflow-hidden mb-5">
+              <div
+                className="h-full bg-gradient-to-r from-amber-400 to-orange-400 rounded-full transition-all duration-300 ease-out"
+                style={{ width: `${Math.round(((currentPuzzleIndex + 1) / categoryPuzzles.length) * 100)}%` }}
+              />
+            </div>
+
             {/* Picture Emoji with Gentle Float */}
             <div className="text-7xl md:text-8xl mb-3 animate-float select-none">
               {currentPuzzle.emoji}
@@ -447,7 +419,13 @@ export const LettiesGame: React.FC<LettiesGameProps> = ({
               <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">
                 Word Slots ({currentPuzzle.correctTiles.length} {currentPuzzle.correctTiles.length === 1 ? 'part' : 'parts'}):
               </p>
-              <div className="flex justify-center items-center gap-3 mb-8 min-h-[84px] bg-amber-50/70 p-4 rounded-2xl border-2 border-dashed border-amber-300 max-w-lg mx-auto">
+              <div
+                className={`flex justify-center items-center gap-3 mb-8 min-h-[84px] p-4 rounded-2xl border-2 border-dashed max-w-lg mx-auto transition-colors ${
+                  isTryAgain
+                    ? 'bg-orange-50 border-orange-300'
+                    : 'bg-amber-50/70 border-amber-300'
+                }`}
+              >
                 {currentPuzzle.correctTiles.map((_, i) => {
                   const tileText = selectedTiles[i] || '';
                   return (
@@ -456,7 +434,9 @@ export const LettiesGame: React.FC<LettiesGameProps> = ({
                       onClick={() => tileText && handleRemoveSelectedTile(i)}
                       className={`w-16 h-16 md:w-20 md:h-20 rounded-2xl flex items-center justify-center text-2xl md:text-3xl font-heading font-bold shadow-md transition-all cursor-pointer ${
                         tileText
-                          ? 'bg-amber-400 text-white border-b-4 border-amber-600 scale-105 animate-bounce-gentle'
+                          ? isTryAgain
+                            ? 'bg-orange-400 text-white border-b-4 border-orange-600 scale-100'
+                            : 'bg-amber-400 text-white border-b-4 border-amber-600 scale-105 animate-bounce-gentle'
                           : 'bg-white text-slate-300 border-2 border-slate-200 border-dashed hover:border-amber-300'
                       }`}
                       title={tileText ? 'Tap to remove tile' : 'Empty slot'}
@@ -475,20 +455,26 @@ export const LettiesGame: React.FC<LettiesGameProps> = ({
                   Tap tiles in order to spell the word ({availableTiles.length} tiles):
                 </p>
                 <div className="flex flex-wrap justify-center gap-3 mb-8">
-                  {availableTiles.map(tile => (
-                    <button
-                      key={tile.id}
-                      disabled={tile.used}
-                      onClick={() => handleTileClick(tile.id, tile.text)}
-                      className={`px-6 py-4 rounded-2xl text-2xl md:text-3xl font-heading font-bold shadow-lg transition-all transform ${
-                        tile.used
-                          ? 'opacity-25 bg-slate-200 text-slate-400 cursor-not-allowed scale-95'
-                          : 'bg-gradient-to-br from-amber-400 to-orange-400 text-white hover:from-amber-500 hover:to-orange-500 hover:scale-110 active:scale-95 border-b-4 border-orange-600 cursor-pointer'
-                      }`}
-                    >
-                      {tile.text}
-                    </button>
-                  ))}
+                  {availableTiles.map(tile => {
+                    const nextExpectedTile = currentPuzzle.correctTiles[selectedTiles.length];
+                    const isHintHighlighted = showHint && !tile.used && tile.text === nextExpectedTile;
+                    return (
+                      <button
+                        key={tile.id}
+                        disabled={tile.used}
+                        onClick={() => handleTileClick(tile.id, tile.text)}
+                        className={`px-6 py-4 rounded-2xl text-2xl md:text-3xl font-heading font-bold shadow-lg transition-all transform ${
+                          tile.used
+                            ? 'opacity-25 bg-slate-200 text-slate-400 cursor-not-allowed scale-95'
+                            : isHintHighlighted
+                            ? 'bg-gradient-to-br from-yellow-400 to-amber-500 text-white hover:scale-110 active:scale-95 border-b-4 border-amber-700 ring-4 ring-yellow-300 animate-pulse cursor-pointer'
+                            : 'bg-gradient-to-br from-amber-400 to-orange-400 text-white hover:from-amber-500 hover:to-orange-500 hover:scale-110 active:scale-95 border-b-4 border-orange-600 cursor-pointer'
+                        }`}
+                      >
+                        {tile.text}
+                      </button>
+                    );
+                  })}
                 </div>
 
                 {/* Reset & Hint Controls */}
@@ -502,11 +488,12 @@ export const LettiesGame: React.FC<LettiesGameProps> = ({
                   </button>
 
                   <button
-                    onClick={() => {
-                      setShowHint(true);
-                      speakSpeech(currentPuzzle.hint);
-                    }}
-                    className="flex items-center gap-2 px-5 py-2.5 bg-yellow-100 hover:bg-yellow-200 text-yellow-800 rounded-2xl font-bold transition-all border-2 border-yellow-300 cursor-pointer text-sm"
+                    onClick={() => setShowHint(true)}
+                    className={`flex items-center gap-2 px-5 py-2.5 rounded-2xl font-bold transition-all border-2 cursor-pointer text-sm ${
+                      showHint
+                        ? 'bg-yellow-200 text-yellow-900 border-yellow-400 shadow-md ring-2 ring-yellow-300'
+                        : 'bg-yellow-100 hover:bg-yellow-200 text-yellow-800 border-yellow-300'
+                    }`}
                   >
                     <Lightbulb className="w-4 h-4 text-yellow-600" />
                     <span>{showHint ? currentPuzzle.hint : 'Need a Hint?'}</span>

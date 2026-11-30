@@ -4,6 +4,7 @@ import { HABITATS, LEVELS, AnimalItem, Habitat, LevelConfig } from './animalMemo
 import { REWARD_STICKERS } from '../letties/wordData';
 import { ArrowLeft, RotateCcw, Eye, Star, Sparkles, Volume2, Home, ArrowRight } from 'lucide-react';
 import confetti from 'canvas-confetti';
+import { speak, stopSpeech } from '../../utils/speech';
 
 interface AnimalMemoryGameProps {
   stats: UserStats;
@@ -63,6 +64,7 @@ export const AnimalMemoryGame: React.FC<AnimalMemoryGameProps> = ({
   const [isPeeking, setIsPeeking] = useState<boolean>(false);
   const [peekCountdown, setPeekCountdown] = useState<number>(0);
   const [hasRevealedAtStart, setHasRevealedAtStart] = useState<boolean>(false);
+  const [mismatchedIndices, setMismatchedIndices] = useState<number[]>([]);
 
   // Kid-friendly feedback & facts
   const [bannerMessage, setBannerMessage] = useState<string>("Scroll down and tap Reveal to peek at all the animals!");
@@ -73,50 +75,16 @@ export const AnimalMemoryGame: React.FC<AnimalMemoryGameProps> = ({
   const currentHabitat: Habitat = HABITATS[selectedHabitatId];
   const currentLevel: LevelConfig = LEVELS.find(l => l.level === currentLevelNum) || LEVELS[0];
 
-  // Preferred speech voice reference
-  const preferredVoiceRef = useRef<SpeechSynthesisVoice | null>(null);
+  // Timers & latest soundEnabled ref (so toggling mute doesn't reset the board)
+  const soundEnabledRef = useRef<boolean>(stats.soundEnabled);
+  soundEnabledRef.current = stats.soundEnabled;
   const peekTimerRef = useRef<NodeJS.Timeout | null>(null);
   const countdownIntervalRef = useRef<NodeJS.Timeout | null>(null);
 
-  // Initialize cheerful child-cadence voice
-  useEffect(() => {
-    const updateVoice = () => {
-      if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
-      const voices = window.speechSynthesis.getVoices();
-      if (!voices || voices.length === 0) return;
-
-      const childFriendlyVoice =
-        voices.find(v => v.lang.startsWith('en') && (v.name.includes('Victoria') || v.name.includes('Samantha') || v.name.includes('Jenny') || v.name.includes('Karen') || v.name.includes('Emma') || v.name.includes('Google US English'))) ||
-        voices.find(v => v.lang.startsWith('en') && !v.name.includes('eSpeak')) ||
-        voices.find(v => v.lang.startsWith('en')) ||
-        voices[0];
-
-      preferredVoiceRef.current = childFriendlyVoice;
-    };
-
-    updateVoice();
-    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-      window.speechSynthesis.onvoiceschanged = updateVoice;
-    }
+  // Natural speech helper using shared kindergarten-teacher voice
+  const speakVoice = useCallback((text: string) => {
+    speak(text, { enabled: soundEnabledRef.current });
   }, []);
-
-  // Natural speech helper
-  const speakVoice = useCallback((text: string, options: { rate?: number; pitch?: number } = {}) => {
-    if (!stats.soundEnabled || typeof window === 'undefined' || !('speechSynthesis' in window)) return;
-    try {
-      window.speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(text);
-      utterance.rate = options.rate ?? 0.85; // Slightly slower, comfortable for 4-6 year olds
-      utterance.pitch = options.pitch ?? 1.3; // Cheerful friendly pitch
-
-      if (preferredVoiceRef.current) {
-        utterance.voice = preferredVoiceRef.current;
-      }
-      window.speechSynthesis.speak(utterance);
-    } catch (e) {
-      console.error('Speech synthesis error:', e);
-    }
-  }, [stats.soundEnabled]);
 
   // Web Audio sound synthesizer (completely offline, zero asset dependencies)
   const playWebAudioSound = useCallback((type: 'flip' | 'match' | 'mismatch' | 'peek' | 'win') => {
@@ -198,11 +166,12 @@ export const AnimalMemoryGame: React.FC<AnimalMemoryGameProps> = ({
     }
   }, [stats.soundEnabled]);
 
-  // Clean up any timers on unmount
+  // Clean up timers and active speech on unmount
   useEffect(() => {
     return () => {
       if (peekTimerRef.current) clearTimeout(peekTimerRef.current);
       if (countdownIntervalRef.current) clearInterval(countdownIntervalRef.current);
+      stopSpeech();
     };
   }, []);
 
@@ -247,6 +216,7 @@ export const AnimalMemoryGame: React.FC<AnimalMemoryGameProps> = ({
     setIsPeeking(false);
     setPeekCountdown(0);
     setHasRevealedAtStart(false);
+    setMismatchedIndices([]);
     setActiveFact(null);
     setUnlockedSticker(null);
 
@@ -337,12 +307,21 @@ export const AnimalMemoryGame: React.FC<AnimalMemoryGameProps> = ({
 
       // Compare animals
       if (firstCard.animal.id === clickedCard.animal.id) {
-        // MATCH!
+        // MATCH! Use visual celebration + sound chime (no repetitive chatter over animal name)
         setTimeout(() => {
           playWebAudioSound('match');
           const victoryPhrase = `Yay! You found two ${firstCard.animal.plural}!`;
           setBannerMessage(`🎉 ${victoryPhrase} ${firstCard.animal.emoji}`);
-          speakVoice(victoryPhrase);
+
+          try {
+            confetti({
+              particleCount: 22,
+              spread: 45,
+              origin: { y: 0.65 }
+            });
+          } catch {
+            // Ignore confetti errors
+          }
 
           // Update cards to matched
           setCards(prev =>
@@ -373,11 +352,11 @@ export const AnimalMemoryGame: React.FC<AnimalMemoryGameProps> = ({
           }
         }, 500);
       } else {
-        // MISMATCH (Zero penalty: show for 1.5s, then flip back)
+        // MISMATCH (Zero penalty: gentle visual highlight for 1.5s, then flip back)
+        setMismatchedIndices([firstSelectedIndex, index]);
         setBannerMessage("Not quite! Let's try again! 🌟");
         setTimeout(() => {
           playWebAudioSound('mismatch');
-          speakVoice("Not quite! Let's try again!");
         }, 300);
 
         setTimeout(() => {
@@ -386,6 +365,7 @@ export const AnimalMemoryGame: React.FC<AnimalMemoryGameProps> = ({
               i === firstSelectedIndex || i === index ? { ...c, isFlipped: false } : c
             )
           );
+          setMismatchedIndices([]);
           setFirstSelectedIndex(null);
           setSecondSelectedIndex(null);
           setIsLocked(false);
@@ -395,7 +375,7 @@ export const AnimalMemoryGame: React.FC<AnimalMemoryGameProps> = ({
     }
   };
 
-  // Peek Hint Feature: Flips all cards face up for 2 seconds
+  // Peek Hint Feature: Flips all cards face up for 2 seconds with visual highlight
   const handlePeekHint = () => {
     if (isLocked || isPeeking || isLevelComplete) return;
 
@@ -403,7 +383,6 @@ export const AnimalMemoryGame: React.FC<AnimalMemoryGameProps> = ({
     setIsLocked(true);
     setPeekCountdown(2);
     playWebAudioSound('peek');
-    speakVoice('Peek time! Take a look!');
     setBannerMessage('👀 Peeking at all the animals for 2 seconds!');
 
     // Show all cards
@@ -435,7 +414,7 @@ export const AnimalMemoryGame: React.FC<AnimalMemoryGameProps> = ({
   const handleLevelSuccess = () => {
     setIsLevelComplete(true);
     playWebAudioSound('win');
-    speakVoice('Amazing! You found all the animals!', { rate: 0.88, pitch: 1.35 });
+    speakVoice('Amazing! You found all the animals!');
     setBannerMessage(`🏆 Amazing! You completed Level ${currentLevel.level}!`);
 
     // Confetti celebration
@@ -718,6 +697,8 @@ export const AnimalMemoryGame: React.FC<AnimalMemoryGameProps> = ({
           <div className={`grid gap-2 justify-items-center w-full ${currentLevel.gridClass}`}>
             {cards.map((card, index) => {
               const isFlipped = card.isFlipped || card.isMatched;
+              const isMismatched = mismatchedIndices.includes(index);
+              const isPeekHighlighted = isPeeking && !card.isMatched;
 
               return (
                 <div
@@ -729,7 +710,7 @@ export const AnimalMemoryGame: React.FC<AnimalMemoryGameProps> = ({
                   <div
                     className={`w-full h-full relative transform-style-preserve-3d transition-transform duration-300 rounded-2xl shadow-sm ${
                       isFlipped ? 'rotate-y-180' : ''
-                    } ${card.isMatched ? 'ring-3 ring-emerald-400' : ''}`}
+                    } ${card.isMatched ? 'ring-3 ring-emerald-400' : isMismatched ? 'ring-3 ring-amber-300' : isPeekHighlighted ? 'ring-2 ring-amber-400' : ''}`}
                   >
                     {/* CARD BACK (Face Down) */}
                     <div
@@ -764,13 +745,21 @@ export const AnimalMemoryGame: React.FC<AnimalMemoryGameProps> = ({
           </div>
 
           {/* Progress Tracker Footer */}
-          <div className="mt-3 pt-2.5 border-t border-amber-100 flex items-center justify-between text-[11px] text-slate-500 font-bold px-1">
-            <span>
-              Pairs: <strong className="text-amber-800 font-heading text-xs">{matchesCount}</strong> / {currentLevel.pairs}
-            </span>
-            <span>
-              Habitat: <strong className="text-amber-800 font-heading text-xs">{currentHabitat.title.split(' ')[0]}</strong>
-            </span>
+          <div className="mt-3 pt-2.5 border-t border-amber-100 px-1 space-y-1.5">
+            <div className="w-full h-2 bg-amber-100 rounded-full overflow-hidden">
+              <div
+                className="h-full bg-gradient-to-r from-amber-400 to-emerald-400 rounded-full transition-all duration-300 ease-out"
+                style={{ width: `${Math.round((matchesCount / currentLevel.pairs) * 100)}%` }}
+              />
+            </div>
+            <div className="flex items-center justify-between text-[11px] text-slate-500 font-bold">
+              <span>
+                Pairs: <strong className="text-amber-800 font-heading text-xs">{matchesCount}</strong> / {currentLevel.pairs}
+              </span>
+              <span>
+                Habitat: <strong className="text-amber-800 font-heading text-xs">{currentHabitat.title.split(' ')[0]}</strong>
+              </span>
+            </div>
           </div>
         </div>
 

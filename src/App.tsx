@@ -6,6 +6,7 @@ import { RewardStickersModal } from './components/RewardStickersModal';
 import { LettiesGame } from './games/letties/LettiesGame';
 import { AnimalWordHuntGame } from './games/animal-word-hunt/AnimalWordHuntGame';
 import { AnimalMemoryGame } from './games/animal-memory/AnimalMemoryGame';
+import { stopSpeech } from './utils/speech';
 
 export default function App() {
   const [activeGameId, setActiveGameId] = useState<GameId | 'hub'>('hub');
@@ -33,6 +34,9 @@ export default function App() {
 
   useEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    if (activeGameId === 'hub') {
+      stopSpeech();
+    }
   }, [activeGameId]);
 
   const handleUpdateStats = (newStats: Partial<UserStats>) => {
@@ -40,7 +44,13 @@ export default function App() {
   };
 
   const toggleSound = () => {
-    setStats(prev => ({ ...prev, soundEnabled: !prev.soundEnabled }));
+    setStats(prev => {
+      const nextSound = !prev.soundEnabled;
+      if (!nextSound) {
+        stopSpeech();
+      }
+      return { ...prev, soundEnabled: nextSound };
+    });
   };
 
   return (

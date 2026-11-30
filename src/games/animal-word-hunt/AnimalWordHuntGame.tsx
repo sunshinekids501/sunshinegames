@@ -3,6 +3,7 @@ import { UserStats, Sticker } from '../../types/game';
 import { ANIMAL_LEVELS, ANIMAL_DICTIONARY, generatePuzzle, GeneratedPuzzle } from './animalData';
 import { ArrowLeft, Star, Sparkles, RotateCcw, CheckCircle2 } from 'lucide-react';
 import confetti from 'canvas-confetti';
+import { speak, stopSpeech } from '../../utils/speech';
 
 interface AnimalWordHuntGameProps {
   stats: UserStats;
@@ -38,6 +39,19 @@ export const AnimalWordHuntGame: React.FC<AnimalWordHuntGameProps> = ({
   const [feedbackMessage, setFeedbackMessage] = useState<string>('Find the hidden animals in the letter grid!');
 
   const gridRef = useRef<HTMLDivElement>(null);
+  const soundEnabledRef = useRef<boolean>(stats.soundEnabled);
+  soundEnabledRef.current = stats.soundEnabled;
+
+  useEffect(() => {
+    return () => {
+      stopSpeech();
+    };
+  }, []);
+
+  // Shared kindergarten-teacher speech helper
+  const speakText = (text: string) => {
+    speak(text.toLowerCase(), { enabled: soundEnabledRef.current });
+  };
 
   // Reset puzzle when level or difficulty changes
   useEffect(() => {
@@ -45,24 +59,18 @@ export const AnimalWordHuntGame: React.FC<AnimalWordHuntGameProps> = ({
     setFoundWords([]);
     setSelectedCells([]);
     setIsLevelComplete(false);
-    setFeedbackMessage(
+    const introMessage =
       difficulty === 'easy'
         ? `Easy Mode: Find ${level.words.length} animals listed on the left!`
-        : `Hard Mode: Find ${level.words.length} hidden animals by letter counts!`
+        : `Hard Mode: Find ${level.words.length} hidden animals by letter counts!`;
+    setFeedbackMessage(introMessage);
+    speak(
+      difficulty === 'easy'
+        ? `Find ${level.words.length} animals in the letter grid!`
+        : `Find ${level.words.length} hidden animals!`,
+      { enabled: soundEnabledRef.current }
     );
   }, [currentLevelIndex, difficulty]);
-
-  // Audio speech pronunciation helper
-  const speakText = (text: string) => {
-    if (!stats.soundEnabled) return;
-    if ('speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(text);
-      utterance.rate = 0.9;
-      utterance.pitch = 1.2;
-      window.speechSynthesis.speak(utterance);
-    }
-  };
 
   // Handle cell selection start
   const handleCellDown = (row: number, col: number) => {
@@ -115,12 +123,13 @@ export const AnimalWordHuntGame: React.FC<AnimalWordHuntGameProps> = ({
       
       const animalInfo = ANIMAL_DICTIONARY[matchedWord];
       setFeedbackMessage(`Yay! You found ${matchedWord}! ${animalInfo?.emoji || '🌟'}`);
-      speakText(`${matchedWord}! ${animalInfo?.sound || 'Great job!'}`);
       playSuccessChime();
 
       if (updatedFound.length === level.words.length) {
         setIsLevelComplete(true);
         triggerVictoryCelebration();
+      } else {
+        speakText(matchedWord);
       }
     } else {
       setSelectedCells([]);
@@ -165,11 +174,16 @@ export const AnimalWordHuntGame: React.FC<AnimalWordHuntGameProps> = ({
   };
 
   const triggerVictoryCelebration = () => {
-    confetti({
-      particleCount: 100,
-      spread: 70,
-      origin: { y: 0.6 }
-    });
+    speakText('Amazing! You found all the animals!');
+    try {
+      confetti({
+        particleCount: 100,
+        spread: 70,
+        origin: { y: 0.6 }
+      });
+    } catch {
+      // Ignore confetti errors
+    }
 
     const randomSticker = NEW_STICKERS[Math.floor(Math.random() * NEW_STICKERS.length)];
     const newEarned = stats.earnedStickers.includes(randomSticker.id)
@@ -255,13 +269,20 @@ export const AnimalWordHuntGame: React.FC<AnimalWordHuntGameProps> = ({
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-start">
         {/* Left: Clues Area */}
         <div className="bg-white p-6 rounded-3xl shadow-md border-2 border-amber-200 md:col-span-1">
-          <div className="flex items-center justify-between mb-4">
+          <div className="flex items-center justify-between mb-3">
             <h3 className="font-heading font-bold text-slate-800 text-lg flex items-center gap-2">
               <span>🐾 {difficulty === 'easy' ? 'Animal List' : 'Hidden Words'}</span>
             </h3>
             <span className="text-xs bg-amber-100 text-amber-800 px-2.5 py-1 rounded-full font-bold">
               {foundWords.length} / {level.words.length} Found
             </span>
+          </div>
+
+          <div className="w-full h-2 bg-amber-100 rounded-full overflow-hidden mb-4">
+            <div
+              className="h-full bg-gradient-to-r from-amber-400 to-emerald-400 rounded-full transition-all duration-300 ease-out"
+              style={{ width: `${Math.round((foundWords.length / level.words.length) * 100)}%` }}
+            />
           </div>
 
           <div className="space-y-3">
