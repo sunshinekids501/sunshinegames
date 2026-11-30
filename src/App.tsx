@@ -8,6 +8,7 @@ import { AnimalWordHuntGame } from './games/animal-word-hunt/AnimalWordHuntGame'
 import { AnimalMemoryGame } from './games/animal-memory/AnimalMemoryGame';
 import { FeedHungryMonsterGame } from './games/hungry-monster/FeedHungryMonsterGame';
 import { BubblePopGame } from './games/bubble-pop/BubblePopGame';
+import { ShapeTrainGame } from './games/shape-train/ShapeTrainGame';
 import { stopSpeech } from './utils/speech';
 
 export default function App() {
@@ -65,6 +66,7 @@ export default function App() {
         stickerCount={stats.earnedStickers.length}
         onSelectLetties={() => setActiveGameId('letties')}
         onSelectBubblePop={() => setActiveGameId('bubble-pop')}
+        onSelectShapeTrain={() => setActiveGameId('shape-train')}
         onSelectMemory={() => setActiveGameId('animal-memory')}
         onSelectHub={() => setActiveGameId('hub')}
       />
@@ -92,6 +94,16 @@ export default function App() {
 
         {activeGameId === 'bubble-pop' && (
           <BubblePopGame
+            stats={stats}
+            onUpdateStats={handleUpdateStats}
+            onToggleSound={toggleSound}
+            onBackToHub={() => setActiveGameId('hub')}
+            onOpenStickers={() => setIsStickersModalOpen(true)}
+          />
+        )}
+
+        {activeGameId === 'shape-train' && (
+          <ShapeTrainGame
             stats={stats}
             onUpdateStats={handleUpdateStats}
             onToggleSound={toggleSound}
@@ -140,7 +152,7 @@ export default function App() {
             </div>
             <span className="hidden sm:inline text-slate-300">|</span>
             <p className="text-xs text-slate-500 font-medium">
-              5 Delightful Learning Games for Kids Ages 4–7
+              6 Delightful Learning Games for Kids Ages 4–7
             </p>
           </div>
 
@@ -174,6 +186,16 @@ export default function App() {
               className="hover:text-cyan-700 transition-colors cursor-pointer"
             >
               Bubble Pop
+            </button>
+            <span>·</span>
+            <button
+              onClick={() => {
+                window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+                setActiveGameId('shape-train');
+              }}
+              className="hover:text-emerald-700 transition-colors cursor-pointer"
+            >
+              Shape Train
             </button>
             <span>·</span>
             <button

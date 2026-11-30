@@ -40,7 +40,7 @@ export const GameHub: React.FC<GameHubProps> = ({
         <div className="max-w-3xl relative z-10">
           <div className="flex flex-wrap items-center gap-2 mb-3">
             <span className="bg-white/30 text-amber-950 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider backdrop-blur-sm inline-block">
-              🌟 5-in-1 Learning Arcade for Kids Ages 4–7
+              🌟 6-in-1 Learning Arcade for Kids Ages 4–7
             </span>
             <span className="bg-amber-600/30 text-white text-xs font-bold px-3 py-1 rounded-full backdrop-blur-sm inline-block border border-white/30">
               🛡️ 100% Ad-Free & Offline Safe
@@ -52,7 +52,7 @@ export const GameHub: React.FC<GameHubProps> = ({
           </h1>
 
           <p className="text-amber-50 text-base md:text-lg mb-6 font-medium leading-relaxed max-w-2xl">
-            Five colorful learning games made for curious little minds — build phonics words, count yummy fruits, pop rainbow bubbles, find hidden animals, and match memory pairs!
+            Six colorful learning games made for curious little minds — build phonics words, count yummy fruits, pop rainbow bubbles, complete shape trains, find hidden animals, and match memory pairs!
           </p>
 
           {/* Action Buttons */}
@@ -70,7 +70,7 @@ export const GameHub: React.FC<GameHubProps> = ({
               className="px-5 py-3.5 bg-amber-600/40 hover:bg-amber-600/60 text-white rounded-2xl font-heading font-bold text-base backdrop-blur-md transition-all border-2 border-white/40 cursor-pointer flex items-center gap-2"
             >
               <ArrowDown className="w-5 h-5 text-white" />
-              <span>Browse 5 Games</span>
+              <span>Browse 6 Games</span>
             </button>
 
             <button
@@ -110,8 +110,8 @@ export const GameHub: React.FC<GameHubProps> = ({
           <div className="p-4 bg-cyan-100 text-cyan-600 rounded-2xl text-3xl">🎮</div>
           <div>
             <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">Arcade Games</p>
-            <h3 className="text-2xl font-heading font-bold text-slate-800">5 Ready to Play</h3>
-            <p className="text-xs text-slate-500">Phonics, Math, Bubbles & Memory</p>
+            <h3 className="text-2xl font-heading font-bold text-slate-800">{availableGames.length} Ready to Play</h3>
+            <p className="text-xs text-slate-500">Phonics, Math, Shapes, Bubbles & Memory</p>
           </div>
         </div>
 
@@ -147,11 +147,11 @@ export const GameHub: React.FC<GameHubProps> = ({
             </p>
           </div>
           <span className="text-xs font-bold text-amber-800 bg-amber-100 px-3 py-1.5 rounded-full border border-amber-300">
-            5 Interactive Games
+            {availableGames.length} Interactive Games
           </span>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-5">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           {GAMES.map(game => (
             <div
               key={game.id}
@@ -293,19 +293,19 @@ export const GameHub: React.FC<GameHubProps> = ({
               </span>
             </div>
 
-            {/* Pillar 6: Kid-Safe & Private */}
-            <div className="bg-rose-50 p-4 rounded-2xl border border-rose-200 flex flex-col justify-between">
+            {/* Pillar 6: Shape & Pattern Train */}
+            <div className="bg-sky-50 p-4 rounded-2xl border border-sky-200 flex flex-col justify-between">
               <div>
                 <div className="flex items-center gap-2 mb-1.5">
-                  <span className="text-2xl">🛡️</span>
-                  <h3 className="font-heading font-bold text-slate-800 text-sm">06. Safe & Private Sandbox</h3>
+                  <span className="text-2xl">🚂</span>
+                  <h3 className="font-heading font-bold text-slate-800 text-sm">06. Shapes, Colours & Logic</h3>
                 </div>
                 <p className="text-xs text-slate-600 leading-relaxed mb-3">
-                  Zero third-party ads, zero tracking, and zero in-app purchases. All game progress stays safely stored on your device in browser local storage.
+                  <strong>Shape & Pattern Train</strong> teaches basic shapes, colour matching, and logical pattern sequencing by loading friendly cartoon train carriages.
                 </p>
               </div>
-              <span className="text-[10px] font-bold text-rose-800 bg-rose-200/80 px-2 py-0.5 rounded-lg w-fit">
-                Safe Sandbox Promise
+              <span className="text-[10px] font-bold text-sky-800 bg-sky-200/80 px-2 py-0.5 rounded-lg w-fit">
+                Sequencing & Geometry
               </span>
             </div>
           </div>

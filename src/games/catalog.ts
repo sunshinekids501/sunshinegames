@@ -52,14 +52,14 @@ export const GAMES: GameDefinition[] = [
     isAvailable: true
   },
   {
-    id: 'letter-match',
-    title: 'Letter Match & Phonics Pop',
-    description: 'Pop balloons and match upper and lowercase letters with fun animal sound effects.',
-    age: 'Ages 3-5',
-    icon: '🎈',
-    color: 'bg-blue-300 border-blue-400',
-    badge: 'Coming Soon',
-    isAvailable: false
+    id: 'shape-train',
+    title: 'Shape & Pattern Train',
+    description: 'Help the cartoon train finish its journey by filling empty carriages with matching shapes, colors, and logical patterns!',
+    age: 'Ages 4-6',
+    icon: '🚂',
+    color: 'bg-emerald-400 hover:bg-emerald-500 border-emerald-600',
+    badge: 'Shapes & Patterns',
+    isAvailable: true
   }
 ];
 
