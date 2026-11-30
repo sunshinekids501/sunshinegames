@@ -7,6 +7,7 @@ interface NavbarProps {
   onOpenStickers: () => void;
   stickerCount: number;
   onSelectLetties?: () => void;
+  onSelectBubblePop?: () => void;
   onSelectMemory?: () => void;
   onSelectHub?: () => void;
 }
@@ -17,6 +18,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   onOpenStickers,
   stickerCount,
   onSelectLetties,
+  onSelectBubblePop,
   onSelectMemory,
   onSelectHub
 }) => {
@@ -57,6 +59,19 @@ export const Navbar: React.FC<NavbarProps> = ({
           className="hover:text-amber-600 transition-colors whitespace-nowrap shrink-0 font-bold text-amber-700"
         >
           Letties
+        </a>
+        <a
+          href="#bubble-pop"
+          onClick={(e) => {
+            if (onSelectBubblePop) {
+              e.preventDefault();
+              window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+              onSelectBubblePop();
+            }
+          }}
+          className="hover:text-cyan-600 transition-colors whitespace-nowrap shrink-0 font-bold text-cyan-700"
+        >
+          Bubble Pop
         </a>
         <a
           href="#memory"

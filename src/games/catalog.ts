@@ -22,32 +22,42 @@ export const GAMES: GameDefinition[] = [
     isAvailable: true
   },
   {
+    id: 'hungry-monster',
+    title: 'Feed the Hungry Monster',
+    description: 'Tap or drag colorful fruits to feed the hungry monster while learning to count, add, and take away!',
+    age: 'Ages 4-5',
+    icon: '👾',
+    color: 'bg-teal-400 hover:bg-teal-500 border-teal-600',
+    badge: 'New Game!',
+    isAvailable: true
+  },
+  {
+    id: 'bubble-pop',
+    title: 'Bubble Pop',
+    description: 'Tap colorful floating bubbles to pop them! Enjoy delightful pops, shiny rainbow surprises, and 5 exciting stages.',
+    age: 'Ages 4-5',
+    icon: '🫧',
+    color: 'bg-cyan-400 hover:bg-cyan-500 border-cyan-600',
+    badge: 'New Game!',
+    isAvailable: true
+  },
+  {
+    id: 'animal-memory',
+    title: 'Animal Friends Memory',
+    description: 'Flip cards and match cute animal pairs with cheerful musical chimes.',
+    age: 'Ages 4-6',
+    icon: '🦁',
+    color: 'bg-purple-400 hover:bg-purple-500 border-purple-600',
+    badge: 'New Game!',
+    isAvailable: true
+  },
+  {
     id: 'letter-match',
     title: 'Letter Match & Phonics Pop',
     description: 'Pop balloons and match upper and lowercase letters with fun animal sound effects.',
     age: 'Ages 3-5',
     icon: '🎈',
     color: 'bg-blue-300 border-blue-400',
-    badge: 'Coming Soon',
-    isAvailable: false
-  },
-  {
-    id: 'number-train',
-    title: 'Number Train Counting',
-    description: 'Load colorful animals onto the train cars while learning to count from 1 to 10!',
-    age: 'Ages 4-6',
-    icon: '🚂',
-    color: 'bg-emerald-300 border-emerald-400',
-    badge: 'Coming Soon',
-    isAvailable: false
-  },
-  {
-    id: 'animal-memory',
-    title: 'Animal Friends Memory',
-    description: 'Flip cards and match cute animal pairs with cheerful musical chimes.',
-    age: 'Ages 3-5',
-    icon: '🦁',
-    color: 'bg-purple-300 border-purple-400',
     badge: 'Coming Soon',
     isAvailable: false
   }

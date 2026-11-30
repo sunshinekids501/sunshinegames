@@ -7,6 +7,7 @@ import { LettiesGame } from './games/letties/LettiesGame';
 import { AnimalWordHuntGame } from './games/animal-word-hunt/AnimalWordHuntGame';
 import { AnimalMemoryGame } from './games/animal-memory/AnimalMemoryGame';
 import { FeedHungryMonsterGame } from './games/hungry-monster/FeedHungryMonsterGame';
+import { BubblePopGame } from './games/bubble-pop/BubblePopGame';
 import { stopSpeech } from './utils/speech';
 
 export default function App() {
@@ -63,6 +64,7 @@ export default function App() {
         onOpenStickers={() => setIsStickersModalOpen(true)}
         stickerCount={stats.earnedStickers.length}
         onSelectLetties={() => setActiveGameId('letties')}
+        onSelectBubblePop={() => setActiveGameId('bubble-pop')}
         onSelectMemory={() => setActiveGameId('animal-memory')}
         onSelectHub={() => setActiveGameId('hub')}
       />
@@ -82,6 +84,16 @@ export default function App() {
           <LettiesGame
             stats={stats}
             onUpdateStats={handleUpdateStats}
+            onBackToHub={() => setActiveGameId('hub')}
+            onOpenStickers={() => setIsStickersModalOpen(true)}
+          />
+        )}
+
+        {activeGameId === 'bubble-pop' && (
+          <BubblePopGame
+            stats={stats}
+            onUpdateStats={handleUpdateStats}
+            onToggleSound={toggleSound}
             onBackToHub={() => setActiveGameId('hub')}
             onOpenStickers={() => setIsStickersModalOpen(true)}
           />

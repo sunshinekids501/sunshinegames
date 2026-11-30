@@ -45,3 +45,127 @@
   transform: rotateY(180deg);
 }
 
+/* Bubble Pop Hardware-Accelerated Animations */
+@keyframes bubbleFloatUp {
+  0% {
+    transform: translate3d(0, 40px, 0) scale(0.85);
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+    transform: translate3d(var(--sway-1, 16px), calc(var(--arena-height, -700px) * 0.15), 0) scale(1);
+  }
+  35% {
+    transform: translate3d(var(--sway-2, -22px), calc(var(--arena-height, -700px) * 0.45), 0) scale(1.03);
+  }
+  65% {
+    transform: translate3d(var(--sway-3, 18px), calc(var(--arena-height, -700px) * 0.75), 0) scale(0.97);
+  }
+  92% {
+    opacity: 1;
+    transform: translate3d(var(--sway-1, -12px), calc(var(--arena-height, -700px) * 0.95), 0) scale(1.01);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, calc(var(--arena-height, -700px) * 1.15), 0) scale(1.05);
+  }
+}
+
+@keyframes bubbleWobble {
+  0%, 100% {
+    border-radius: 50% 50% 50% 50% / 50% 50% 50% 50%;
+  }
+  33% {
+    border-radius: 47% 53% 49% 51% / 53% 48% 52% 47%;
+  }
+  66% {
+    border-radius: 52% 48% 53% 47% / 48% 52% 48% 52%;
+  }
+}
+
+@keyframes popBurstAnim {
+  0% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  45% {
+    transform: scale(1.35);
+    opacity: 0.85;
+  }
+  100% {
+    transform: scale(1.7);
+    opacity: 0;
+  }
+}
+
+@keyframes rainbowShift {
+  0% {
+    filter: hue-rotate(0deg);
+  }
+  100% {
+    filter: hue-rotate(360deg);
+  }
+}
+
+@keyframes scoreFloatUpAnim {
+  0% {
+    transform: translate(-50%, 0) scale(0.8);
+    opacity: 1;
+  }
+  50% {
+    transform: translate(-50%, -24px) scale(1.15);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-50%, -50px) scale(0.95);
+    opacity: 0;
+  }
+}
+
+@keyframes surprisePopAnim {
+  0% {
+    transform: translate(-50%, -50%) scale(0) rotate(-15deg);
+    opacity: 0;
+  }
+  35% {
+    transform: translate(-50%, -90%) scale(1.35) rotate(10deg);
+    opacity: 1;
+  }
+  70% {
+    transform: translate(-50%, -115%) scale(1.1) rotate(-6deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-50%, -135%) scale(0.9) rotate(0deg);
+    opacity: 0;
+  }
+}
+
+.animate-bubble-float {
+  animation-name: bubbleFloatUp;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+  will-change: transform, opacity;
+}
+
+.animate-bubble-wobble {
+  animation: bubbleWobble 4s ease-in-out infinite;
+}
+
+.animate-rainbow-shift {
+  animation: rainbowShift 4s linear infinite;
+}
+
+.animate-pop-burst {
+  animation: popBurstAnim 0.22s cubic-bezier(0.1, 0.9, 0.2, 1) forwards;
+}
+
+.animate-score-float {
+  animation: scoreFloatUpAnim 0.75s ease-out forwards;
+}
+
+.animate-surprise-pop {
+  animation: surprisePopAnim 1.1s ease-out forwards;
+}
+
+
