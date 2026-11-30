@@ -8,7 +8,7 @@ export const GAMES: GameDefinition[] = [
     age: 'Ages 4-6',
     icon: '🧩',
     color: 'bg-amber-400 hover:bg-amber-500 border-amber-600',
-    badge: 'Available Now',
+    badge: 'Phonics & Reading',
     isAvailable: true
   },
   {
@@ -16,9 +16,9 @@ export const GAMES: GameDefinition[] = [
     title: 'Animal Word Hunt',
     description: 'Touch and drag across letter grids to discover hidden animal names, reveal cute illustrations, and win stickers!',
     age: 'Ages 5-7',
-    icon: '🦁',
+    icon: '🔍',
     color: 'bg-emerald-400 hover:bg-emerald-500 border-emerald-600',
-    badge: 'New Game!',
+    badge: 'Word Search',
     isAvailable: true
   },
   {
@@ -28,7 +28,7 @@ export const GAMES: GameDefinition[] = [
     age: 'Ages 4-5',
     icon: '👾',
     color: 'bg-teal-400 hover:bg-teal-500 border-teal-600',
-    badge: 'New Game!',
+    badge: 'Counting & Math',
     isAvailable: true
   },
   {
@@ -38,7 +38,7 @@ export const GAMES: GameDefinition[] = [
     age: 'Ages 4-5',
     icon: '🫧',
     color: 'bg-cyan-400 hover:bg-cyan-500 border-cyan-600',
-    badge: 'New Game!',
+    badge: 'Coordination & Fun',
     isAvailable: true
   },
   {
@@ -48,7 +48,7 @@ export const GAMES: GameDefinition[] = [
     age: 'Ages 4-6',
     icon: '🦁',
     color: 'bg-purple-400 hover:bg-purple-500 border-purple-600',
-    badge: 'New Game!',
+    badge: 'Memory & Science',
     isAvailable: true
   },
   {

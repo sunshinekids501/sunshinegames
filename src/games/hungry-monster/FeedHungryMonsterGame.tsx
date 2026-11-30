@@ -27,6 +27,7 @@ import {
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { speak, stopSpeech } from '../../utils/speech';
+import { getAudioContext } from '../../utils/audio';
 
 interface FeedHungryMonsterGameProps {
   stats: UserStats;
@@ -149,10 +150,8 @@ export const FeedHungryMonsterGame: React.FC<FeedHungryMonsterGameProps> = ({
     (type: 'chomp' | 'basket' | 'undo' | 'oops' | 'celebrate') => {
       if (!soundEnabledRef.current || typeof window === 'undefined') return;
       try {
-        const AudioCtx =
-          window.AudioContext ||
-          (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-        const ctx = new AudioCtx();
+        const ctx = getAudioContext();
+        if (!ctx) return;
 
         if (type === 'chomp') {
           const osc = ctx.createOscillator();

@@ -1,5 +1,4 @@
-// Web Audio Synthesizer for Bubble Pop
-// Completely offline, responsive, zero external asset dependencies
+import { getAudioContext } from '../../utils/audio';
 
 export class BubbleAudioEngine {
   private ctx: AudioContext | null = null;
@@ -16,24 +15,19 @@ export class BubbleAudioEngine {
   ];
 
   private getContext(): AudioContext | null {
-    if (typeof window === 'undefined') return null;
-    try {
-      if (!this.ctx) {
-        const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-        if (AudioCtx) {
-          this.ctx = new AudioCtx();
-          this.masterGain = this.ctx.createGain();
-          this.masterGain.gain.setValueAtTime(1.0, this.ctx.currentTime);
-          this.masterGain.connect(this.ctx.destination);
-        }
+    const ctx = getAudioContext();
+    if (!ctx) return null;
+    this.ctx = ctx;
+    if (!this.masterGain) {
+      try {
+        this.masterGain = ctx.createGain();
+        this.masterGain.gain.setValueAtTime(1.0, ctx.currentTime);
+        this.masterGain.connect(ctx.destination);
+      } catch {
+        // Ignore
       }
-      if (this.ctx && this.ctx.state === 'suspended') {
-        this.ctx.resume().catch(() => {});
-      }
-      return this.ctx;
-    } catch {
-      return null;
     }
+    return ctx;
   }
 
   /**

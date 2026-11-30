@@ -5,6 +5,8 @@ import { Volume2, Sparkles, Trophy, RotateCcw, ArrowLeft, Lightbulb, Star, Arrow
 import confetti from 'canvas-confetti';
 import { speak, stopSpeech } from '../../utils/speech';
 
+import { getAudioContext } from '../../utils/audio';
+
 interface LettiesGameProps {
   stats: UserStats;
   onUpdateStats: (newStats: Partial<UserStats>) => void;
@@ -65,8 +67,8 @@ export const LettiesGame: React.FC<LettiesGameProps> = ({
   const playPopSound = (pitchMultiplier = 1) => {
     if (!stats.soundEnabled) return;
     try {
-      const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-      const ctx = new AudioCtx();
+      const ctx = getAudioContext();
+      if (!ctx) return;
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
       osc.type = 'sine';

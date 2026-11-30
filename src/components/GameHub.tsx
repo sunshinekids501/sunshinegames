@@ -1,5 +1,5 @@
 import React from 'react';
-import { GameDefinition } from '../types/game';
+import { GAMES } from '../games/catalog';
 import { Play, Sparkles, Star, Lock, Dices, ArrowDown, CheckCircle2, ShieldCheck, Heart } from 'lucide-react';
 
 interface GameHubProps {
@@ -9,59 +9,6 @@ interface GameHubProps {
   score: number;
   stickerCount?: number;
 }
-
-const GAMES: GameDefinition[] = [
-  {
-    id: 'letties',
-    title: 'Letties',
-    description: 'Combine colorful tile parts to build simple 3-5 letter words with natural phonics audio and sticker rewards!',
-    age: 'Ages 4-6',
-    icon: '🧩',
-    color: 'bg-amber-400 hover:bg-amber-500 border-amber-600',
-    badge: 'Phonics & Reading',
-    isAvailable: true
-  },
-  {
-    id: 'bubble-pop',
-    title: 'Bubble Pop',
-    description: 'Tap and pop floating colourful bubbles! Enjoy delightful pops, shiny rainbow surprises, and 5 exciting stages.',
-    age: 'Ages 4-5',
-    icon: '🫧',
-    color: 'bg-cyan-400 hover:bg-cyan-500 border-cyan-600',
-    badge: 'Coordination & Fun',
-    isAvailable: true
-  },
-  {
-    id: 'hungry-monster',
-    title: 'Feed the Hungry Monster',
-    description: 'Tap or drag colorful fruits to feed the hungry monster while learning to count, add, and take away!',
-    age: 'Ages 4-5',
-    icon: '👾',
-    color: 'bg-teal-400 hover:bg-teal-500 border-teal-600',
-    badge: 'Counting & Math',
-    isAvailable: true
-  },
-  {
-    id: 'animal-memory',
-    title: 'Animal Friends Memory',
-    description: 'Flip cards to match cute animal friends across Safari, Farm, Ocean, and Jungle with voice & fun facts!',
-    age: 'Ages 4-6',
-    icon: '🦁',
-    color: 'bg-purple-400 hover:bg-purple-500 border-purple-600',
-    badge: 'Memory & Science',
-    isAvailable: true
-  },
-  {
-    id: 'animal-word-hunt',
-    title: 'Animal Word Hunt',
-    description: 'Touch and drag across letter grids to discover hidden animal names, reveal cute illustrations, and win stickers!',
-    age: 'Ages 5-7',
-    icon: '🔍',
-    color: 'bg-emerald-400 hover:bg-emerald-500 border-emerald-600',
-    badge: 'Word Search',
-    isAvailable: true
-  }
-];
 
 export const GameHub: React.FC<GameHubProps> = ({
   onSelectGame,

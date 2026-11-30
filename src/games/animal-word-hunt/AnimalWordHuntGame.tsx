@@ -4,6 +4,7 @@ import { ANIMAL_LEVELS, ANIMAL_DICTIONARY, generatePuzzle, GeneratedPuzzle } fro
 import { ArrowLeft, Star, Sparkles, RotateCcw, CheckCircle2 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { speak, stopSpeech } from '../../utils/speech';
+import { getAudioContext } from '../../utils/audio';
 
 interface AnimalWordHuntGameProps {
   stats: UserStats;
@@ -140,7 +141,8 @@ export const AnimalWordHuntGame: React.FC<AnimalWordHuntGameProps> = ({
   const playChime = (freq: number) => {
     if (!stats.soundEnabled) return;
     try {
-      const ctx = new (window.AudioContext || (window as any).webkitAudioContext)();
+      const ctx = getAudioContext();
+      if (!ctx) return;
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
       osc.type = 'sine';
@@ -157,7 +159,8 @@ export const AnimalWordHuntGame: React.FC<AnimalWordHuntGameProps> = ({
   const playSuccessChime = () => {
     if (!stats.soundEnabled) return;
     try {
-      const ctx = new (window.AudioContext || (window as any).webkitAudioContext)();
+      const ctx = getAudioContext();
+      if (!ctx) return;
       [523.25, 659.25, 783.99, 1046.50].forEach((freq, idx) => {
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();

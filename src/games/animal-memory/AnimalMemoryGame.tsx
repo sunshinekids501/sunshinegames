@@ -5,6 +5,7 @@ import { REWARD_STICKERS } from '../letties/wordData';
 import { ArrowLeft, RotateCcw, Eye, Star, Sparkles, Volume2, Home, ArrowRight } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { speak, stopSpeech } from '../../utils/speech';
+import { getAudioContext } from '../../utils/audio';
 
 interface AnimalMemoryGameProps {
   stats: UserStats;
@@ -90,8 +91,8 @@ export const AnimalMemoryGame: React.FC<AnimalMemoryGameProps> = ({
   const playWebAudioSound = useCallback((type: 'flip' | 'match' | 'mismatch' | 'peek' | 'win') => {
     if (!stats.soundEnabled || typeof window === 'undefined') return;
     try {
-      const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-      const ctx = new AudioCtx();
+      const ctx = getAudioContext();
+      if (!ctx) return;
 
       if (type === 'flip') {
         const osc = ctx.createOscillator();
