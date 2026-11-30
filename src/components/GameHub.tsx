@@ -31,14 +31,14 @@ const GAMES: GameDefinition[] = [
     isAvailable: true
   },
   {
-    id: 'letter-match',
-    title: 'Letter Match & Phonics Pop',
-    description: 'Pop balloons and match upper and lowercase letters with fun animal sound effects.',
-    age: 'Ages 3-5',
-    icon: '🎈',
-    color: 'bg-blue-300 border-blue-400',
-    badge: 'Coming Soon',
-    isAvailable: false
+    id: 'hungry-monster',
+    title: 'Feed the Hungry Monster',
+    description: 'Tap or drag colorful fruits to feed the hungry monster while learning to count, add, and take away!',
+    age: 'Ages 4-5',
+    icon: '👾',
+    color: 'bg-teal-400 hover:bg-teal-500 border-teal-600',
+    badge: 'New Game!',
+    isAvailable: true
   },
   {
     id: 'number-train',

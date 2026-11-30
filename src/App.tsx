@@ -6,6 +6,7 @@ import { RewardStickersModal } from './components/RewardStickersModal';
 import { LettiesGame } from './games/letties/LettiesGame';
 import { AnimalWordHuntGame } from './games/animal-word-hunt/AnimalWordHuntGame';
 import { AnimalMemoryGame } from './games/animal-memory/AnimalMemoryGame';
+import { FeedHungryMonsterGame } from './games/hungry-monster/FeedHungryMonsterGame';
 import { stopSpeech } from './utils/speech';
 
 export default function App() {
@@ -99,6 +100,16 @@ export default function App() {
           <AnimalMemoryGame
             stats={stats}
             onUpdateStats={handleUpdateStats}
+            onBackToHub={() => setActiveGameId('hub')}
+            onOpenStickers={() => setIsStickersModalOpen(true)}
+          />
+        )}
+
+        {activeGameId === 'hungry-monster' && (
+          <FeedHungryMonsterGame
+            stats={stats}
+            onUpdateStats={handleUpdateStats}
+            onToggleSound={toggleSound}
             onBackToHub={() => setActiveGameId('hub')}
             onOpenStickers={() => setIsStickersModalOpen(true)}
           />

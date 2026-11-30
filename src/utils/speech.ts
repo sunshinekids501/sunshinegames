@@ -84,11 +84,14 @@ export interface SpeakOptions {
   pitch?: number;
   volume?: number;
   lang?: string;
+  onEnd?: () => void;
+  maxWaitMs?: number;
 }
 
 let cachedVoice: SpeechSynthesisVoice | null = null;
 let voicesListenerRegistered = false;
 let activeUtterance: SpeechSynthesisUtterance | null = null;
+let activeEndTimer: ReturnType<typeof setTimeout> | null = null;
 
 function isSupported(): boolean {
   return (
@@ -204,6 +207,10 @@ ensureVoicesInitialized();
  */
 export function stopSpeech(): void {
   activeUtterance = null;
+  if (activeEndTimer) {
+    clearTimeout(activeEndTimer);
+    activeEndTimer = null;
+  }
   if (!isSupported()) return;
   try {
     if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
@@ -217,53 +224,70 @@ export function stopSpeech(): void {
 /**
  * Speaks a short narration phrase using the shared kindergarten-teacher voice.
  * Automatically replaces any previous narration so queues never build up.
+ * Optional `onEnd` runs once the utterance finishes (or after `maxWaitMs` safety timeout).
  */
 export function speak(text: string, options: SpeakOptions = {}): void {
-  if (options.enabled === false) {
+  const { enabled, rate, pitch, volume, lang, onEnd, maxWaitMs = 7000 } = options;
+
+  if (enabled === false) {
     stopSpeech();
+    onEnd?.();
     return;
   }
 
   const cleanText = text.trim();
-  if (!cleanText || !isSupported()) return;
+  if (!cleanText || !isSupported()) {
+    stopSpeech();
+    onEnd?.();
+    return;
+  }
 
   try {
     ensureVoicesInitialized();
+    stopSpeech();
 
     const synth = window.speechSynthesis;
-    if (synth.speaking || synth.pending) {
-      synth.cancel();
-    }
     if (synth.paused) {
       synth.resume();
     }
 
     const utterance = new SpeechSynthesisUtterance(cleanText);
-    utterance.rate = options.rate ?? VOICE_CONFIG.rate;
-    utterance.pitch = options.pitch ?? VOICE_CONFIG.pitch;
-    utterance.volume = options.volume ?? VOICE_CONFIG.volume;
+    utterance.rate = rate ?? VOICE_CONFIG.rate;
+    utterance.pitch = pitch ?? VOICE_CONFIG.pitch;
+    utterance.volume = volume ?? VOICE_CONFIG.volume;
 
     if (cachedVoice) {
       utterance.voice = cachedVoice;
-      utterance.lang = cachedVoice.lang || options.lang || VOICE_CONFIG.lang;
+      utterance.lang = cachedVoice.lang || lang || VOICE_CONFIG.lang;
     } else {
-      utterance.lang = options.lang || VOICE_CONFIG.lang;
+      utterance.lang = lang || VOICE_CONFIG.lang;
     }
 
+    let settled = false;
+    const finishUtterance = () => {
+      if (settled) return;
+      settled = true;
+      if (activeEndTimer) {
+        clearTimeout(activeEndTimer);
+        activeEndTimer = null;
+      }
+      if (activeUtterance === utterance) {
+        activeUtterance = null;
+        onEnd?.();
+      }
+    };
+
     activeUtterance = utterance;
-    utterance.onend = () => {
-      if (activeUtterance === utterance) {
-        activeUtterance = null;
-      }
-    };
-    utterance.onerror = () => {
-      if (activeUtterance === utterance) {
-        activeUtterance = null;
-      }
-    };
+    utterance.onend = finishUtterance;
+    utterance.onerror = finishUtterance;
+
+    if (onEnd) {
+      activeEndTimer = setTimeout(finishUtterance, maxWaitMs);
+    }
 
     synth.speak(utterance);
   } catch {
     // Speech failures must never interrupt gameplay
+    onEnd?.();
   }
 }
