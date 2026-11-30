@@ -60,6 +60,16 @@ export const GAMES: GameDefinition[] = [
     color: 'bg-emerald-400 hover:bg-emerald-500 border-emerald-600',
     badge: 'Shapes & Patterns',
     isAvailable: true
+  },
+  {
+    id: 'guess-my-animal',
+    title: 'Guess My Animal',
+    description: 'Play together on one screen! Secretly pick an animal, pass the device, and guess from 3 spoken clues.',
+    age: 'Ages 4-6',
+    icon: '🐾',
+    color: 'bg-orange-400 hover:bg-orange-500 border-orange-600',
+    badge: '2-Player Guessing',
+    isAvailable: true
   }
 ];
 

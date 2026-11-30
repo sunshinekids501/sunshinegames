@@ -10,6 +10,7 @@ interface NavbarProps {
   onSelectBubblePop?: () => void;
   onSelectShapeTrain?: () => void;
   onSelectMemory?: () => void;
+  onSelectGuessMyAnimal?: () => void;
   onSelectHub?: () => void;
 }
 
@@ -22,6 +23,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   onSelectBubblePop,
   onSelectShapeTrain,
   onSelectMemory,
+  onSelectGuessMyAnimal,
   onSelectHub
 }) => {
   const handleHubClick = (e: React.MouseEvent) => {
@@ -47,7 +49,7 @@ export const Navbar: React.FC<NavbarProps> = ({
       </div>
 
       {/* Zone 2: 4-5 concise single-line text navigation links */}
-      <nav className="hidden md:flex items-center gap-6 text-sm font-bold text-slate-600">
+      <nav className="hidden md:flex items-center gap-5 text-sm font-bold text-slate-600">
         <a href="#games" onClick={handleHubClick} className="hover:text-amber-600 transition-colors whitespace-nowrap shrink-0">Games Hub</a>
         <a
           href="#letties"
@@ -100,6 +102,19 @@ export const Navbar: React.FC<NavbarProps> = ({
           className="hover:text-purple-600 transition-colors whitespace-nowrap shrink-0 font-bold text-purple-700"
         >
           Memory Match
+        </a>
+        <a
+          href="#guess-my-animal"
+          onClick={(e) => {
+            if (onSelectGuessMyAnimal) {
+              e.preventDefault();
+              window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+              onSelectGuessMyAnimal();
+            }
+          }}
+          className="hover:text-orange-600 transition-colors whitespace-nowrap shrink-0 font-bold text-orange-700"
+        >
+          Guess Animal
         </a>
         <a href="#stickers" onClick={(e) => { e.preventDefault(); onOpenStickers(); }} className="hover:text-amber-600 transition-colors whitespace-nowrap shrink-0">Sticker Book</a>
         <a

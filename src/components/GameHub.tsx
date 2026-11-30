@@ -40,7 +40,7 @@ export const GameHub: React.FC<GameHubProps> = ({
         <div className="max-w-3xl relative z-10">
           <div className="flex flex-wrap items-center gap-2 mb-3">
             <span className="bg-white/30 text-amber-950 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider backdrop-blur-sm inline-block">
-              🌟 6-in-1 Learning Arcade for Kids Ages 4–7
+              🌟 {availableGames.length}-in-1 Learning Arcade for Kids Ages 4–7
             </span>
             <span className="bg-amber-600/30 text-white text-xs font-bold px-3 py-1 rounded-full backdrop-blur-sm inline-block border border-white/30">
               🛡️ 100% Ad-Free & Offline Safe
@@ -52,7 +52,7 @@ export const GameHub: React.FC<GameHubProps> = ({
           </h1>
 
           <p className="text-amber-50 text-base md:text-lg mb-6 font-medium leading-relaxed max-w-2xl">
-            Six colorful learning games made for curious little minds — build phonics words, count yummy fruits, pop rainbow bubbles, complete shape trains, find hidden animals, and match memory pairs!
+            Seven colorful learning games made for curious little minds — build phonics words, count yummy fruits, pop rainbow bubbles, complete shape trains, find hidden animals, match memory pairs, and play two-player Guess My Animal!
           </p>
 
           {/* Action Buttons */}
@@ -70,7 +70,7 @@ export const GameHub: React.FC<GameHubProps> = ({
               className="px-5 py-3.5 bg-amber-600/40 hover:bg-amber-600/60 text-white rounded-2xl font-heading font-bold text-base backdrop-blur-md transition-all border-2 border-white/40 cursor-pointer flex items-center gap-2"
             >
               <ArrowDown className="w-5 h-5 text-white" />
-              <span>Browse 6 Games</span>
+              <span>Browse {availableGames.length} Games</span>
             </button>
 
             <button
@@ -306,6 +306,22 @@ export const GameHub: React.FC<GameHubProps> = ({
               </div>
               <span className="text-[10px] font-bold text-sky-800 bg-sky-200/80 px-2 py-0.5 rounded-lg w-fit">
                 Sequencing & Geometry
+              </span>
+            </div>
+
+            {/* Pillar 7: Guess My Animal */}
+            <div className="bg-orange-50 p-4 rounded-2xl border border-orange-200 flex flex-col justify-between">
+              <div>
+                <div className="flex items-center gap-2 mb-1.5">
+                  <span className="text-2xl">🐾</span>
+                  <h3 className="font-heading font-bold text-slate-800 text-sm">07. Listening & Turn-Taking</h3>
+                </div>
+                <p className="text-xs text-slate-600 leading-relaxed mb-3">
+                  <strong>Guess My Animal</strong> brings parent and child together on one screen to share spoken clues, pass the device, and celebrate animal facts!
+                </p>
+              </div>
+              <span className="text-[10px] font-bold text-orange-800 bg-orange-200/80 px-2 py-0.5 rounded-lg w-fit">
+                Two-Player Family Play
               </span>
             </div>
           </div>
