@@ -11,6 +11,7 @@ import { BubblePopGame } from './games/bubble-pop/BubblePopGame';
 import { ShapeTrainGame } from './games/shape-train/ShapeTrainGame';
 import { GuessMyAnimalGame } from './games/guess-my-animal/GuessMyAnimalGame';
 import { BunnyMazeGame } from './games/bunny-maze/BunnyMazeGame';
+import { StorybookGame } from './games/storybook/StorybookGame';
 import { stopSpeech } from './utils/speech';
 
 export default function App() {
@@ -72,6 +73,7 @@ export default function App() {
         onSelectMemory={() => setActiveGameId('animal-memory')}
         onSelectGuessMyAnimal={() => setActiveGameId('guess-my-animal')}
         onSelectBunnyMaze={() => setActiveGameId('bunny-maze')}
+        onSelectStorybook={() => setActiveGameId('storybook')}
         onSelectHub={() => setActiveGameId('hub')}
       />
 
@@ -160,6 +162,16 @@ export default function App() {
             onBackToHub={() => setActiveGameId('hub')}
           />
         )}
+
+        {activeGameId === 'storybook' && (
+          <StorybookGame
+            stats={stats}
+            onUpdateStats={handleUpdateStats}
+            onToggleSound={toggleSound}
+            onBackToHub={() => setActiveGameId('hub')}
+            onOpenStickers={() => setIsStickersModalOpen(true)}
+          />
+        )}
       </main>
 
       {/* Modern Child-Safe Multi-Game Footer */}
@@ -173,7 +185,7 @@ export default function App() {
             </div>
             <span className="hidden sm:inline text-slate-300">|</span>
             <p className="text-xs text-slate-500 font-medium">
-              8 Delightful Learning Games for Kids Ages 4–7
+              9 Delightful Learning Games & Stories for Kids Ages 4–7
             </p>
           </div>
 
@@ -267,6 +279,16 @@ export default function App() {
               className="hover:text-emerald-700 transition-colors cursor-pointer"
             >
               Bunny Maze
+            </button>
+            <span>·</span>
+            <button
+              onClick={() => {
+                window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+                setActiveGameId('storybook');
+              }}
+              className="hover:text-indigo-700 transition-colors cursor-pointer"
+            >
+              Storybook
             </button>
             <span>·</span>
             <button

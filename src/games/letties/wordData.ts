@@ -230,5 +230,6 @@ export const REWARD_STICKERS: Sticker[] = [
   { id: 'st_rabbit', name: 'Hop Bunny', emoji: '🐰', bgColor: 'bg-pink-100 border-pink-300' },
   { id: 'st_monkey', name: 'Cheeky Monkey', emoji: '🐵', bgColor: 'bg-amber-100 border-amber-300' },
   { id: 'st_zebra', name: 'Zippy Zebra', emoji: '🦓', bgColor: 'bg-slate-100 border-slate-300' },
-  { id: 'st_elephant', name: 'Ellie Elephant', emoji: '🐘', bgColor: 'bg-blue-100 border-blue-300' }
+  { id: 'st_elephant', name: 'Ellie Elephant', emoji: '🐘', bgColor: 'bg-blue-100 border-blue-300' },
+  { id: 'st_storybook', name: 'Story Explorer', emoji: '📖', bgColor: 'bg-indigo-100 border-indigo-300' }
 ];

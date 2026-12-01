@@ -52,7 +52,7 @@ export const GameHub: React.FC<GameHubProps> = ({
           </h1>
 
           <p className="text-amber-50 text-base md:text-lg mb-6 font-medium leading-relaxed max-w-2xl">
-            Eight colorful learning games made for curious little minds — build phonics words, count yummy fruits, pop rainbow bubbles, complete shape trains, find hidden animals, match memory pairs, play Guess My Animal, and solve Bunny Maze!
+            Nine colorful learning games and stories made for curious little minds — listen along to picture storybooks, build phonics words, count yummy fruits, pop rainbow bubbles, complete shape trains, find hidden animals, match memory pairs, play Guess My Animal, and solve Bunny Maze!
           </p>
 
           {/* Action Buttons */}
@@ -338,6 +338,22 @@ export const GameHub: React.FC<GameHubProps> = ({
               </div>
               <span className="text-[10px] font-bold text-emerald-800 bg-emerald-200/80 px-2 py-0.5 rounded-lg w-fit">
                 Spatial Problem Solving
+              </span>
+            </div>
+
+            {/* Pillar 9: Storybook */}
+            <div className="bg-indigo-50 p-4 rounded-2xl border border-indigo-200 flex flex-col justify-between">
+              <div>
+                <div className="flex items-center gap-2 mb-1.5">
+                  <span className="text-2xl">📖</span>
+                  <h3 className="font-heading font-bold text-slate-800 text-sm">09. Read-Along & Visual Literacy</h3>
+                </div>
+                <p className="text-xs text-slate-600 leading-relaxed mb-3">
+                  <strong>Storybook</strong> brings stories alive with full-color illustrations, synchronized audio narration, and large reading text with auto-turning pages.
+                </p>
+              </div>
+              <span className="text-[10px] font-bold text-indigo-800 bg-indigo-200/80 px-2 py-0.5 rounded-lg w-fit">
+                Fluency & Listening
               </span>
             </div>
           </div>

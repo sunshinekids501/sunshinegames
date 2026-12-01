@@ -80,6 +80,16 @@ export const GAMES: GameDefinition[] = [
     color: 'bg-emerald-400 hover:bg-emerald-500 border-emerald-600',
     badge: 'Maze & Logic',
     isAvailable: true
+  },
+  {
+    id: 'storybook',
+    title: 'Storybook',
+    description: 'Listen along to an enchanting narrated picture book with colorful scenes, large reading words, and auto-turning pages!',
+    age: 'Ages 4-7',
+    icon: '📖',
+    color: 'bg-indigo-400 hover:bg-indigo-500 border-indigo-600',
+    badge: 'Read & Listen',
+    isAvailable: true
   }
 ];
 
