@@ -52,7 +52,7 @@ export const GameHub: React.FC<GameHubProps> = ({
           </h1>
 
           <p className="text-amber-50 text-base md:text-lg mb-6 font-medium leading-relaxed max-w-2xl">
-            Seven colorful learning games made for curious little minds — build phonics words, count yummy fruits, pop rainbow bubbles, complete shape trains, find hidden animals, match memory pairs, and play two-player Guess My Animal!
+            Eight colorful learning games made for curious little minds — build phonics words, count yummy fruits, pop rainbow bubbles, complete shape trains, find hidden animals, match memory pairs, play Guess My Animal, and solve Bunny Maze!
           </p>
 
           {/* Action Buttons */}
@@ -322,6 +322,22 @@ export const GameHub: React.FC<GameHubProps> = ({
               </div>
               <span className="text-[10px] font-bold text-orange-800 bg-orange-200/80 px-2 py-0.5 rounded-lg w-fit">
                 Two-Player Family Play
+              </span>
+            </div>
+
+            {/* Pillar 8: Bunny Maze */}
+            <div className="bg-emerald-50 p-4 rounded-2xl border border-emerald-200 flex flex-col justify-between">
+              <div>
+                <div className="flex items-center gap-2 mb-1.5">
+                  <span className="text-2xl">🐰</span>
+                  <h3 className="font-heading font-bold text-slate-800 text-sm">08. Spatial Planning & Navigation</h3>
+                </div>
+                <p className="text-xs text-slate-600 leading-relaxed mb-3">
+                  <strong>Bunny Maze</strong> helps kids plan paths ahead across 8 garden mazes without timers or stress, building problem-solving confidence!
+                </p>
+              </div>
+              <span className="text-[10px] font-bold text-emerald-800 bg-emerald-200/80 px-2 py-0.5 rounded-lg w-fit">
+                Spatial Problem Solving
               </span>
             </div>
           </div>

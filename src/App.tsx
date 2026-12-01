@@ -10,6 +10,7 @@ import { FeedHungryMonsterGame } from './games/hungry-monster/FeedHungryMonsterG
 import { BubblePopGame } from './games/bubble-pop/BubblePopGame';
 import { ShapeTrainGame } from './games/shape-train/ShapeTrainGame';
 import { GuessMyAnimalGame } from './games/guess-my-animal/GuessMyAnimalGame';
+import { BunnyMazeGame } from './games/bunny-maze/BunnyMazeGame';
 import { stopSpeech } from './utils/speech';
 
 export default function App() {
@@ -70,6 +71,7 @@ export default function App() {
         onSelectShapeTrain={() => setActiveGameId('shape-train')}
         onSelectMemory={() => setActiveGameId('animal-memory')}
         onSelectGuessMyAnimal={() => setActiveGameId('guess-my-animal')}
+        onSelectBunnyMaze={() => setActiveGameId('bunny-maze')}
         onSelectHub={() => setActiveGameId('hub')}
       />
 
@@ -149,6 +151,15 @@ export default function App() {
             onBackToHub={() => setActiveGameId('hub')}
           />
         )}
+
+        {activeGameId === 'bunny-maze' && (
+          <BunnyMazeGame
+            stats={stats}
+            onUpdateStats={handleUpdateStats}
+            onToggleSound={toggleSound}
+            onBackToHub={() => setActiveGameId('hub')}
+          />
+        )}
       </main>
 
       {/* Modern Child-Safe Multi-Game Footer */}
@@ -162,7 +173,7 @@ export default function App() {
             </div>
             <span className="hidden sm:inline text-slate-300">|</span>
             <p className="text-xs text-slate-500 font-medium">
-              7 Delightful Learning Games for Kids Ages 4–7
+              8 Delightful Learning Games for Kids Ages 4–7
             </p>
           </div>
 
@@ -246,6 +257,16 @@ export default function App() {
               className="hover:text-orange-700 transition-colors cursor-pointer"
             >
               Guess My Animal
+            </button>
+            <span>·</span>
+            <button
+              onClick={() => {
+                window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+                setActiveGameId('bunny-maze');
+              }}
+              className="hover:text-emerald-700 transition-colors cursor-pointer"
+            >
+              Bunny Maze
             </button>
             <span>·</span>
             <button

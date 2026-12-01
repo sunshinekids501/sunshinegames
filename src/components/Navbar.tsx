@@ -11,6 +11,7 @@ interface NavbarProps {
   onSelectShapeTrain?: () => void;
   onSelectMemory?: () => void;
   onSelectGuessMyAnimal?: () => void;
+  onSelectBunnyMaze?: () => void;
   onSelectHub?: () => void;
 }
 
@@ -24,6 +25,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   onSelectShapeTrain,
   onSelectMemory,
   onSelectGuessMyAnimal,
+  onSelectBunnyMaze,
   onSelectHub
 }) => {
   const handleHubClick = (e: React.MouseEvent) => {
@@ -115,6 +117,19 @@ export const Navbar: React.FC<NavbarProps> = ({
           className="hover:text-orange-600 transition-colors whitespace-nowrap shrink-0 font-bold text-orange-700"
         >
           Guess Animal
+        </a>
+        <a
+          href="#bunny-maze"
+          onClick={(e) => {
+            if (onSelectBunnyMaze) {
+              e.preventDefault();
+              window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+              onSelectBunnyMaze();
+            }
+          }}
+          className="hover:text-emerald-600 transition-colors whitespace-nowrap shrink-0 font-bold text-emerald-700"
+        >
+          Bunny Maze
         </a>
         <a href="#stickers" onClick={(e) => { e.preventDefault(); onOpenStickers(); }} className="hover:text-amber-600 transition-colors whitespace-nowrap shrink-0">Sticker Book</a>
         <a

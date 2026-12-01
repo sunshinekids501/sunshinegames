@@ -70,6 +70,16 @@ export const GAMES: GameDefinition[] = [
     color: 'bg-orange-400 hover:bg-orange-500 border-orange-600',
     badge: '2-Player Guessing',
     isAvailable: true
+  },
+  {
+    id: 'bunny-maze',
+    title: 'Bunny Maze',
+    description: 'Guide a cute bunny through 8 sunny garden mazes to find the juicy carrot using arrow buttons or keys!',
+    age: 'Ages 5-7',
+    icon: '🐰',
+    color: 'bg-emerald-400 hover:bg-emerald-500 border-emerald-600',
+    badge: 'Maze & Logic',
+    isAvailable: true
   }
 ];
 
