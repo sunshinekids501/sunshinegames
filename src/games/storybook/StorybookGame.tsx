@@ -1,12 +1,16 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import confetti from 'canvas-confetti';
 import { UserStats } from '../../types/game';
-import { STORYBOOK_SCENES, TOTAL_STORY_DURATION_SEC } from './storyData';
+import {
+  buildDynamicScenes,
+  DEFAULT_FALLBACK_RECORDING_DURATION_SEC,
+  STORYBOOK_AUDIO_SRC,
+  StoryScene
+} from './storyData';
 import { StoryImageStage } from './StoryImageStage';
 import { StoryReadingDeck } from './StoryReadingDeck';
-import { StoryMediaHelperModal } from './StoryMediaHelperModal';
 import { speak, stopSpeech } from '../../utils/speech';
-import { ArrowLeft, BookOpen, Sparkles, Star, RotateCcw } from 'lucide-react';
+import { ArrowLeft, Star, RotateCcw } from 'lucide-react';
 
 interface StorybookGameProps {
   stats: UserStats;
@@ -15,6 +19,12 @@ interface StorybookGameProps {
   onBackToHub: () => void;
   onOpenStickers: () => void;
 }
+
+const AUDIO_SOURCES = [
+  STORYBOOK_AUDIO_SRC,
+  encodeURI('/storybook/audio/Story Audio.mp3'),
+  '/storybook/audio/story.mp3'
+];
 
 export const StorybookGame: React.FC<StorybookGameProps> = ({
   stats,
@@ -26,83 +36,88 @@ export const StorybookGame: React.FC<StorybookGameProps> = ({
   const [currentSceneIndex, setCurrentSceneIndex] = useState<number>(0);
   const [activeChunkIndex, setActiveChunkIndex] = useState<number>(0);
   const [currentTime, setCurrentTime] = useState<number>(0);
+  const [totalDuration, setTotalDuration] = useState<number>(DEFAULT_FALLBACK_RECORDING_DURATION_SEC);
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
   const [autoTurn, setAutoTurn] = useState<boolean>(true);
   const [largeFont, setLargeFont] = useState<boolean>(false);
   const [isCompleted, setIsCompleted] = useState<boolean>(false);
-  const [isMediaModalOpen, setIsMediaModalOpen] = useState<boolean>(false);
 
-  // Custom preview overrides
-  const [customImages, setCustomImages] = useState<Record<number, string>>({});
-  const [customAudioUrl, setCustomAudioUrl] = useState<string | null>(null);
+  const [audioSourceIdx, setAudioSourceIdx] = useState<number>(0);
   const [audioAvailable, setAudioAvailable] = useState<boolean>(true);
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const tickerIntervalRef = useRef<number | null>(null);
   const hasCelebratedRef = useRef<boolean>(false);
 
-  const currentScene = STORYBOOK_SCENES[currentSceneIndex] || STORYBOOK_SCENES[0];
+  // Dynamically recompute the 7 scene time-slots so they are equally divided across total recording length
+  const dynamicScenes: StoryScene[] = useMemo(() => {
+    return buildDynamicScenes(totalDuration);
+  }, [totalDuration]);
 
-  // Helper: seek audio or fallback ticker
+  const currentScene = dynamicScenes[currentSceneIndex] || dynamicScenes[0];
+
+  // Keep audio muted state synced with global sound toggle
+  useEffect(() => {
+    if (audioRef.current) {
+      audioRef.current.muted = !stats.soundEnabled;
+    }
+  }, [stats.soundEnabled]);
+
   const seekToTime = (targetSec: number) => {
-    const clamped = Math.max(0, Math.min(TOTAL_STORY_DURATION_SEC, targetSec));
+    const clamped = Math.max(0, Math.min(totalDuration, targetSec));
     setCurrentTime(clamped);
     if (audioRef.current && audioAvailable) {
       try {
         audioRef.current.currentTime = clamped;
-      } catch (e) {
-        console.warn('Audio seek error', e);
+      } catch {
+        // Ignore seek errors before metadata loads
       }
     }
   };
 
-  // Sync scene and chunk index whenever currentTime changes
+  // Sync scene and chunk index whenever currentTime or scenes change
   useEffect(() => {
-    // Find scene matching currentTime
-    const foundSceneIndex = STORYBOOK_SCENES.findIndex(
+    const foundSceneIndex = dynamicScenes.findIndex(
       (s) => currentTime >= s.startSec && currentTime < s.endSec
     );
 
-    if (foundSceneIndex !== -1 && foundSceneIndex !== currentSceneIndex) {
+    if (autoTurn && foundSceneIndex !== -1 && foundSceneIndex !== currentSceneIndex) {
       setCurrentSceneIndex(foundSceneIndex);
-    } else if (currentTime >= TOTAL_STORY_DURATION_SEC && !hasCelebratedRef.current) {
+    } else if (currentTime >= totalDuration && !hasCelebratedRef.current) {
       handleStoryComplete();
     }
 
-    // Find chunk inside active scene
-    const scene = STORYBOOK_SCENES[foundSceneIndex !== -1 ? foundSceneIndex : currentSceneIndex];
+    const activeSceneIdx = autoTurn && foundSceneIndex !== -1 ? foundSceneIndex : currentSceneIndex;
+    const scene = dynamicScenes[activeSceneIdx];
     if (scene) {
       const chunkIdx = scene.chunks.findIndex(
         (c) => currentTime >= c.startSec && currentTime < c.endSec
       );
       if (chunkIdx !== -1 && chunkIdx !== activeChunkIndex) {
         setActiveChunkIndex(chunkIdx);
-        // Optional voice narration using web speech if real audio is not available
         if (!audioAvailable && stats.soundEnabled && isPlaying) {
           speak(scene.chunks[chunkIdx].text, { enabled: stats.soundEnabled });
         }
       }
     }
-  }, [currentTime, currentSceneIndex, activeChunkIndex, audioAvailable, stats.soundEnabled, isPlaying]);
+  }, [currentTime, currentSceneIndex, activeChunkIndex, audioAvailable, stats.soundEnabled, isPlaying, dynamicScenes, totalDuration, autoTurn]);
 
-  // Fallback timer when real audio element has no file yet or is paused
+  // Fallback timer when no bundled audio file exists yet
   useEffect(() => {
     if (isPlaying && !audioAvailable) {
       tickerIntervalRef.current = window.setInterval(() => {
         setCurrentTime((prev) => {
           const next = prev + 0.25;
-          if (next >= TOTAL_STORY_DURATION_SEC) {
+          if (next >= totalDuration) {
             setIsPlaying(false);
-            return TOTAL_STORY_DURATION_SEC;
+            return totalDuration;
           }
           return next;
         });
       }, 250);
-    } else {
-      if (tickerIntervalRef.current) {
-        clearInterval(tickerIntervalRef.current);
-        tickerIntervalRef.current = null;
-      }
+    } else if (tickerIntervalRef.current) {
+      clearInterval(tickerIntervalRef.current);
+      tickerIntervalRef.current = null;
     }
 
     return () => {
@@ -110,12 +125,18 @@ export const StorybookGame: React.FC<StorybookGameProps> = ({
         clearInterval(tickerIntervalRef.current);
       }
     };
-  }, [isPlaying, audioAvailable]);
+  }, [isPlaying, audioAvailable, totalDuration]);
 
-  // Audio element events
   const handleTimeUpdate = () => {
     if (audioRef.current) {
       setCurrentTime(audioRef.current.currentTime);
+    }
+  };
+
+  const handleLoadedMetadata = () => {
+    if (audioRef.current && Number.isFinite(audioRef.current.duration) && audioRef.current.duration > 0) {
+      setTotalDuration(audioRef.current.duration);
+      setAudioAvailable(true);
     }
   };
 
@@ -125,10 +146,11 @@ export const StorybookGame: React.FC<StorybookGameProps> = ({
   };
 
   const handleAudioError = () => {
-    // If /storybook/audio/story.mp3 does not exist yet in public folder,
-    // gracefully switch to timer mode so MVP remains fully playable!
-    console.log('Storybook audio file not found on disk, using virtual timing engine');
-    setAudioAvailable(false);
+    if (audioSourceIdx < AUDIO_SOURCES.length - 1) {
+      setAudioSourceIdx((prev) => prev + 1);
+    } else {
+      setAudioAvailable(false);
+    }
   };
 
   const handleStoryComplete = () => {
@@ -143,7 +165,6 @@ export const StorybookGame: React.FC<StorybookGameProps> = ({
       origin: { y: 0.6 }
     });
 
-    // Reward points & unlock sticker
     const earned = stats.earnedStickers.includes('st_storybook')
       ? stats.earnedStickers
       : [...stats.earnedStickers, 'st_storybook'];
@@ -177,7 +198,7 @@ export const StorybookGame: React.FC<StorybookGameProps> = ({
   };
 
   const handleSeekToScene = (sceneIdx: number) => {
-    const targetScene = STORYBOOK_SCENES[sceneIdx];
+    const targetScene = dynamicScenes[sceneIdx];
     if (targetScene) {
       seekToTime(targetScene.startSec);
       setCurrentSceneIndex(sceneIdx);
@@ -192,7 +213,7 @@ export const StorybookGame: React.FC<StorybookGameProps> = ({
   };
 
   const handleNextScene = () => {
-    if (currentSceneIndex < STORYBOOK_SCENES.length - 1) {
+    if (currentSceneIndex < dynamicScenes.length - 1) {
       handleSeekToScene(currentSceneIndex + 1);
     } else {
       handleStoryComplete();
@@ -204,7 +225,7 @@ export const StorybookGame: React.FC<StorybookGameProps> = ({
       const prevChunk = currentScene.chunks[activeChunkIndex - 1];
       seekToTime(prevChunk.startSec);
     } else if (currentSceneIndex > 0) {
-      const prevScene = STORYBOOK_SCENES[currentSceneIndex - 1];
+      const prevScene = dynamicScenes[currentSceneIndex - 1];
       const lastChunk = prevScene.chunks[prevScene.chunks.length - 1];
       seekToTime(lastChunk ? lastChunk.startSec : prevScene.startSec);
     }
@@ -214,7 +235,7 @@ export const StorybookGame: React.FC<StorybookGameProps> = ({
     if (activeChunkIndex < currentScene.chunks.length - 1) {
       const nextChunk = currentScene.chunks[activeChunkIndex + 1];
       seekToTime(nextChunk.startSec);
-    } else if (currentSceneIndex < STORYBOOK_SCENES.length - 1) {
+    } else if (currentSceneIndex < dynamicScenes.length - 1) {
       handleSeekToScene(currentSceneIndex + 1);
     } else {
       handleStoryComplete();
@@ -239,15 +260,17 @@ export const StorybookGame: React.FC<StorybookGameProps> = ({
 
   return (
     <div className="max-w-5xl mx-auto px-4 py-2 flex flex-col gap-4">
-      {/* Hidden Audio Element */}
-      <audio
-        ref={audioRef}
-        src={customAudioUrl || '/storybook/audio/story.mp3'}
-        onTimeUpdate={handleTimeUpdate}
-        onEnded={handleAudioEnded}
-        onError={handleAudioError}
-        preload="auto"
-      />
+      {audioAvailable && (
+        <audio
+          ref={audioRef}
+          src={AUDIO_SOURCES[audioSourceIdx]}
+          onTimeUpdate={handleTimeUpdate}
+          onLoadedMetadata={handleLoadedMetadata}
+          onEnded={handleAudioEnded}
+          onError={handleAudioError}
+          preload="auto"
+        />
+      )}
 
       {/* Top Navigation & Status Bar */}
       <div className="flex items-center justify-between gap-3 bg-white/80 backdrop-blur-sm p-3.5 rounded-2xl border-2 border-amber-200 shadow-sm">
@@ -265,28 +288,17 @@ export const StorybookGame: React.FC<StorybookGameProps> = ({
         <div className="flex items-center gap-2">
           <span className="text-xl">📖</span>
           <h1 className="font-heading font-bold text-base md:text-lg text-slate-800">
-            Sunshine Valley Storybook
+            Milo &amp; the Golden Lights
           </h1>
         </div>
 
-        <div className="flex items-center gap-2">
-          <button
-            onClick={() => setIsMediaModalOpen(true)}
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-indigo-100 hover:bg-indigo-200 text-indigo-900 rounded-xl text-xs font-heading font-bold transition-colors cursor-pointer border border-indigo-300"
-            title="GitHub drop-in instructions & instant browser uploader"
-          >
-            <Sparkles className="w-3.5 h-3.5 text-indigo-600" />
-            <span className="hidden sm:inline">Add Files</span>
-          </button>
-
-          <button
-            onClick={onOpenStickers}
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-yellow-100 hover:bg-yellow-200 text-amber-900 rounded-xl text-xs font-heading font-bold transition-colors cursor-pointer border border-yellow-300"
-          >
-            <Star className="w-3.5 h-3.5 fill-amber-500 text-amber-500" />
-            <span>{stats.earnedStickers.length}</span>
-          </button>
-        </div>
+        <button
+          onClick={onOpenStickers}
+          className="flex items-center gap-1.5 px-3 py-1.5 bg-yellow-100 hover:bg-yellow-200 text-amber-900 rounded-xl text-xs font-heading font-bold transition-colors cursor-pointer border border-yellow-300"
+        >
+          <Star className="w-3.5 h-3.5 fill-amber-500 text-amber-500" />
+          <span>{stats.earnedStickers.length}</span>
+        </button>
       </div>
 
       {/* Main 60% / 40% Split Presentation Container */}
@@ -295,22 +307,24 @@ export const StorybookGame: React.FC<StorybookGameProps> = ({
         <div className="w-full h-[46vh] min-h-[300px] max-h-[500px]">
           <StoryImageStage
             scene={currentScene}
-            customImageBlobUrl={customImages[currentScene.id]}
             onPrevScene={handlePrevScene}
             onNextScene={handleNextScene}
             hasPrev={currentSceneIndex > 0}
-            hasNext={currentSceneIndex < STORYBOOK_SCENES.length - 1}
+            hasNext={currentSceneIndex < dynamicScenes.length - 1}
+            totalPages={dynamicScenes.length}
           />
         </div>
 
         {/* Bottom 40%: Story Reading & Audio Deck */}
         <div className="w-full">
           <StoryReadingDeck
+            scenes={dynamicScenes}
             currentScene={currentScene}
             activeChunkIndex={activeChunkIndex}
             isPlaying={isPlaying}
             onTogglePlay={togglePlay}
             onSeekToScene={handleSeekToScene}
+            onSeekToTime={seekToTime}
             onPrevChunk={handlePrevChunk}
             onNextChunk={handleNextChunk}
             onRewind5s={handleRewind5s}
@@ -319,12 +333,11 @@ export const StorybookGame: React.FC<StorybookGameProps> = ({
             largeFont={largeFont}
             onToggleFontSize={() => setLargeFont((prev) => !prev)}
             currentTime={currentTime}
-            totalDuration={TOTAL_STORY_DURATION_SEC}
-            totalScenes={STORYBOOK_SCENES.length}
+            totalDuration={totalDuration}
+            totalScenes={dynamicScenes.length}
             currentSceneIndex={currentSceneIndex}
             soundEnabled={stats.soundEnabled}
             onToggleSound={onToggleSound}
-            onOpenUploader={() => setIsMediaModalOpen(true)}
           />
         </div>
       </div>
@@ -337,7 +350,7 @@ export const StorybookGame: React.FC<StorybookGameProps> = ({
             Hooray! You Completed the Story!
           </h2>
           <p className="text-amber-100 text-sm max-w-lg mx-auto mb-5 font-medium">
-            You followed the whole adventure from sunrise to twilight. +50 points earned and the "Story Explorer" sticker is now unlocked!
+            You followed Milo and Rosie&apos;s whole 7-page firefly adventure! +50 points earned and the &quot;Story Explorer&quot; sticker is now unlocked!
           </p>
           <div className="flex items-center justify-center gap-3">
             <button
@@ -357,23 +370,6 @@ export const StorybookGame: React.FC<StorybookGameProps> = ({
           </div>
         </div>
       )}
-
-      {/* Asset Helper & Local Previewer Modal */}
-      <StoryMediaHelperModal
-        isOpen={isMediaModalOpen}
-        onClose={() => setIsMediaModalOpen(false)}
-        onApplyCustomImages={(newImages) => setCustomImages(newImages)}
-        onApplyCustomAudio={(url) => {
-          setCustomAudioUrl(url);
-          setAudioAvailable(true);
-        }}
-        hasCustomImages={Object.keys(customImages).length > 0}
-        hasCustomAudio={!!customAudioUrl}
-        onResetToDefaults={() => {
-          setCustomImages({});
-          setCustomAudioUrl(null);
-        }}
-      />
     </div>
   );
 };

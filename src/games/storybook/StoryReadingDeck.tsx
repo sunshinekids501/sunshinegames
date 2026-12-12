@@ -4,22 +4,22 @@ import {
   Play,
   Pause,
   RotateCcw,
-  SkipForward,
   ChevronLeft,
   ChevronRight,
   Type,
   Sparkles,
-  Upload,
   Volume2,
   VolumeX
 } from 'lucide-react';
 
 interface StoryReadingDeckProps {
+  scenes: StoryScene[];
   currentScene: StoryScene;
   activeChunkIndex: number;
   isPlaying: boolean;
   onTogglePlay: () => void;
   onSeekToScene: (index: number) => void;
+  onSeekToTime: (seconds: number) => void;
   onPrevChunk: () => void;
   onNextChunk: () => void;
   onRewind5s: () => void;
@@ -33,15 +33,16 @@ interface StoryReadingDeckProps {
   currentSceneIndex: number;
   soundEnabled: boolean;
   onToggleSound: () => void;
-  onOpenUploader: () => void;
 }
 
 export const StoryReadingDeck: React.FC<StoryReadingDeckProps> = ({
+  scenes,
   currentScene,
   activeChunkIndex,
   isPlaying,
   onTogglePlay,
   onSeekToScene,
+  onSeekToTime,
   onPrevChunk,
   onNextChunk,
   onRewind5s,
@@ -54,26 +55,22 @@ export const StoryReadingDeck: React.FC<StoryReadingDeckProps> = ({
   totalScenes,
   currentSceneIndex,
   soundEnabled,
-  onToggleSound,
-  onOpenUploader
+  onToggleSound
 }) => {
   const activeChunk: TextChunk | undefined = currentScene.chunks[activeChunkIndex] || currentScene.chunks[0];
   const progressPercent = Math.min(100, Math.max(0, (currentTime / totalDuration) * 100));
 
   return (
     <div className="w-full bg-white rounded-3xl p-5 md:p-6 shadow-md border-2 border-amber-200 flex flex-col justify-between select-none">
-      {/* 1. Large Child-Friendly Reading Section (Main focus) */}
+      {/* 1. Large Child-Friendly Reading Section (Bottom 40% deck) */}
       <div className="flex-1 flex flex-col justify-center min-h-[110px] md:min-h-[140px] px-2 md:px-4 py-2">
         <div className="flex items-center justify-between gap-2 mb-2">
-          {/* Sub-sentence indicator */}
           <div className="flex items-center gap-1.5 text-xs font-bold text-amber-800">
-            <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
             <span>
-              Scene {currentScene.id} · Sentence {activeChunkIndex + 1} of {currentScene.chunks.length}
+              Scene {currentScene.id} · Part {activeChunkIndex + 1} of {currentScene.chunks.length}
             </span>
           </div>
 
-          {/* Quick Toolbar (Font size toggle, Auto-Turn toggle, Upload Previewer) */}
           <div className="flex items-center gap-2">
             <button
               onClick={onToggleFontSize}
@@ -96,15 +93,6 @@ export const StoryReadingDeck: React.FC<StoryReadingDeckProps> = ({
               <Sparkles className="w-3.5 h-3.5 text-emerald-600" />
               <span>{autoTurn ? 'Auto-Turn: ON' : 'Auto-Turn: OFF'}</span>
             </button>
-
-            <button
-              onClick={onOpenUploader}
-              className="hidden sm:flex px-2.5 py-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 rounded-xl text-xs font-bold transition-all items-center gap-1 cursor-pointer border border-indigo-200"
-              title="Preview your custom GitHub images and audio in the browser"
-            >
-              <Upload className="w-3.5 h-3.5" />
-              <span>Preview Files</span>
-            </button>
           </div>
         </div>
 
@@ -121,9 +109,9 @@ export const StoryReadingDeck: React.FC<StoryReadingDeckProps> = ({
         </div>
       </div>
 
-      {/* 2. Audio Timeline & 8-Page Scene Milestones */}
+      {/* 2. Audio Timeline & 7-Page Scene Milestones */}
       <div className="mt-3 mb-2 px-1">
-        <div className="flex items-center justify-between text-xs font-bold text-slate-500 mb-1.5">
+        <div className="flex items-center justify-between text-xs font-bold text-slate-500 mb-1.5 tabular-nums">
           <span>{formatTime(currentTime)}</span>
           <span className="text-[11px] text-amber-800 font-semibold">
             {currentScene.title}
@@ -132,26 +120,41 @@ export const StoryReadingDeck: React.FC<StoryReadingDeckProps> = ({
         </div>
 
         {/* Interactive Progress Bar */}
-        <div className="relative w-full h-3.5 bg-amber-100 rounded-full cursor-pointer overflow-hidden border border-amber-300">
+        <div
+          role="slider"
+          aria-label="Story progress"
+          aria-valuemin={0}
+          aria-valuemax={Math.round(totalDuration)}
+          aria-valuenow={Math.round(currentTime)}
+          onClick={(e) => {
+            const rect = e.currentTarget.getBoundingClientRect();
+            const ratio = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+            onSeekToTime(ratio * totalDuration);
+          }}
+          className="relative w-full h-3.5 bg-amber-100 rounded-full overflow-hidden border border-amber-300 cursor-pointer"
+        >
           <div
-            className="absolute top-0 bottom-0 left-0 bg-gradient-to-r from-amber-500 via-orange-500 to-amber-500 rounded-full transition-all duration-150"
+            className="absolute top-0 bottom-0 left-0 bg-gradient-to-r from-amber-500 via-orange-500 to-amber-500 rounded-full transition-all duration-150 pointer-events-none"
             style={{ width: `${progressPercent}%` }}
           />
 
-          {/* 8 Scene Milestone Markers */}
-          <div className="absolute inset-0 flex justify-between px-2 items-center pointer-events-none">
-            {Array.from({ length: totalScenes }).map((_, idx) => (
-              <span
-                key={idx}
-                className={`w-1.5 h-1.5 rounded-full ${
-                  idx <= currentSceneIndex ? 'bg-white' : 'bg-amber-300'
-                }`}
-              />
-            ))}
+          <div className="absolute inset-0 pointer-events-none">
+            {scenes.map((scene, idx) => {
+              const leftPct = totalDuration > 0 ? (scene.startSec / totalDuration) * 100 : (idx / totalScenes) * 100;
+              return (
+                <span
+                  key={scene.id}
+                  style={{ left: `calc(${Math.min(98, Math.max(1, leftPct))}% - 3px)` }}
+                  className={`absolute top-1/2 -translate-y-1/2 w-1.5 h-1.5 rounded-full ${
+                    idx <= currentSceneIndex ? 'bg-white' : 'bg-amber-300'
+                  }`}
+                />
+              );
+            })}
           </div>
         </div>
 
-        {/* 8 Page Quick Jump Dots */}
+        {/* 7 Page Quick Jump Buttons */}
         <div className="flex items-center justify-between mt-2 pt-1 gap-1">
           {Array.from({ length: totalScenes }).map((_, idx) => {
             const isCurrent = idx === currentSceneIndex;
@@ -174,7 +177,6 @@ export const StoryReadingDeck: React.FC<StoryReadingDeckProps> = ({
 
       {/* 3. Chunky Kid-Safe Audio Controls Deck */}
       <div className="mt-2 pt-3 border-t border-amber-200 flex flex-wrap items-center justify-between gap-3">
-        {/* Left: Previous Sentence */}
         <div className="flex items-center gap-2">
           <button
             onClick={onPrevChunk}
@@ -194,7 +196,6 @@ export const StoryReadingDeck: React.FC<StoryReadingDeckProps> = ({
           </button>
         </div>
 
-        {/* Center: Big Chunky Play / Pause Button */}
         <div className="flex items-center justify-center">
           <button
             onClick={onTogglePlay}
@@ -218,7 +219,6 @@ export const StoryReadingDeck: React.FC<StoryReadingDeckProps> = ({
           </button>
         </div>
 
-        {/* Right: Next Sentence + Sound toggle */}
         <div className="flex items-center gap-2">
           <button
             onClick={onToggleSound}

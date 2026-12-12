@@ -169,6 +169,20 @@ export const GameHub: React.FC<GameHubProps> = ({
                   </span>
                 </div>
 
+                {game.id === 'storybook' && (
+                  <div className="w-full h-36 mb-3 rounded-2xl overflow-hidden bg-gradient-to-r from-indigo-500 via-purple-500 to-amber-500 relative border border-amber-300 shadow-sm flex items-center justify-center">
+                    <img
+                      src="/storybook/images/Thumbnail.jpg"
+                      alt="Storybook Cover Illustration"
+                      referrerPolicy="no-referrer"
+                      className="w-full h-full object-cover"
+                      onError={(e) => {
+                        e.currentTarget.style.display = 'none';
+                      }}
+                    />
+                  </div>
+                )}
+
                 <span className="text-[11px] font-bold text-amber-600 uppercase tracking-wider">{game.age}</span>
                 <h3 className="text-lg font-heading font-bold text-slate-800 mt-1 mb-1.5">{game.title}</h3>
                 <p className="text-slate-600 text-xs mb-4 leading-relaxed">{game.description}</p>

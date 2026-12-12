@@ -1,11 +1,11 @@
-# Storybook Custom Media Files
+# Storybook Media Files
 
 Welcome to the TinyTots Arcade Storybook assets folder!
 
-You can drop your custom images and audio track directly here in GitHub:
+Your files are organized as follows:
 
-## 1. Images (8 Files)
-Place your 8 story illustrations inside `/public/storybook/images/` using these exact names:
+## 1. Story Pages (7 Images)
+Place the 7 story page illustrations inside `/public/storybook/images/`:
 - `page-1.jpg` (or `.png` / `.webp`)
 - `page-2.jpg`
 - `page-3.jpg`
@@ -13,14 +13,16 @@ Place your 8 story illustrations inside `/public/storybook/images/` using these 
 - `page-5.jpg`
 - `page-6.jpg`
 - `page-7.jpg`
-- `page-8.jpg`
 
-## 2. Audio (1 File)
-Place your single continuous narration audio track inside `/public/storybook/audio/`:
+## 2. Website Thumbnail (1 Image)
+Place the cover / website thumbnail image inside `/public/storybook/images/`:
+- `thumbnail.jpg` (or `cover.jpg` / `page-8.jpg`)
+
+## 3. Audio Narration (1 File)
+Place your single continuous audio track inside `/public/storybook/audio/`:
 - `story.mp3` (or `.m4a` / `.wav`)
 
-## 3. Text & Second Markers
-If you want to adjust the timestamps (when each page turns) or edit the sentences, edit:
+## 4. Equal Time Slots Division
+The player automatically measures the total length of `story.mp3` (e.g. 140s) and divides it into 7 equal time slots (e.g. 20s per page).
+You can also adjust text and second markers in:
 `/src/games/storybook/storyData.ts`
-
-Each scene has `startSec`, `endSec`, and `chunks` indicating the exact seconds when images turn and words highlight.
