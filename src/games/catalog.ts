@@ -111,6 +111,21 @@ export const GAMES: GameDefinition[] = [
     isAvailable: true
   },
   {
+    id: 'animal-detective',
+    title: 'Animal Detective',
+    description: 'Follow paw-print clues in a sunny 4×4 garden to find 3 hidden animal friends.',
+    parentSummary: 'Introduces early logic, counting nearby clues, and gentle deduction with zero timers or penalties.',
+    age: 'Ages 4–6',
+    icon: '🐾',
+    color: 'bg-emerald-400 hover:bg-emerald-500 border-emerald-600',
+    bandClass: 'bg-gradient-to-br from-emerald-200 via-lime-200 to-amber-200',
+    borderClass: 'border-emerald-200 hover:border-emerald-400',
+    accentTextClass: 'text-emerald-800',
+    badge: 'Logic & Clues',
+    category: 'math-logic',
+    isAvailable: true
+  },
+  {
     id: 'bubble-pop',
     title: 'Bubble Pop',
     description: 'Tap floating rainbow bubbles across 5 playful stages with cheerful sound pops.',

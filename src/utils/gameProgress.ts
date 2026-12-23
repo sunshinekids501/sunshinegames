@@ -113,6 +113,30 @@ export function getGameCardProgress(gameId: GameId): GameCardProgress {
       };
     }
 
+    case 'animal-detective': {
+      const goal = 5;
+      let gardens = count;
+      try {
+        const raw = localStorage.getItem('tinytots_animal_detective_completed');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (typeof parsed === 'number' && parsed >= 0) {
+            gardens = parsed;
+          }
+        }
+      } catch {
+        // Ignore storage errors
+      }
+      const percent = Math.min(100, Math.round((gardens / goal) * 100));
+      return {
+        completed: gardens,
+        total: goal,
+        percent,
+        stars: toDisplayStars(gardens / goal),
+        label: gardens > 0 ? `${gardens} ${gardens === 1 ? 'garden' : 'gardens'}` : 'Not started'
+      };
+    }
+
     case 'animal-word-hunt': {
       const total = ANIMAL_LEVELS.length;
       const completed = Math.min(total, count);

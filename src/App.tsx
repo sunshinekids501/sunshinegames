@@ -11,6 +11,7 @@ import { BubblePopGame } from './games/bubble-pop/BubblePopGame';
 import { ShapeTrainGame } from './games/shape-train/ShapeTrainGame';
 import { GuessMyAnimalGame } from './games/guess-my-animal/GuessMyAnimalGame';
 import { BunnyMazeGame } from './games/bunny-maze/BunnyMazeGame';
+import { AnimalDetectiveGame } from './games/animal-detective/AnimalDetectiveGame';
 import { StorybookGame } from './games/storybook/StorybookGame';
 import { stopSpeech } from './utils/speech';
 import { recordGameProgress } from './utils/gameProgress';
@@ -175,6 +176,15 @@ export default function App() {
 
         {activeGameId === 'bunny-maze' && (
           <BunnyMazeGame
+            stats={stats}
+            onUpdateStats={handleUpdateStats}
+            onToggleSound={toggleSound}
+            onBackToHub={() => setActiveGameId('hub')}
+          />
+        )}
+
+        {activeGameId === 'animal-detective' && (
+          <AnimalDetectiveGame
             stats={stats}
             onUpdateStats={handleUpdateStats}
             onToggleSound={toggleSound}
