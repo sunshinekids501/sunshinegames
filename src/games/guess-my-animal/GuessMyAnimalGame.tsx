@@ -23,8 +23,18 @@ import { UserStats } from '../../types/game';
 import { speak, stopSpeech } from '../../utils/speech';
 import {
   AnimalId,
+  DIFFICULTY_CONFIG,
+  DifficultyId,
+  GUESS_ANIMALS,
   GuessAnimalItem,
+  HABITATS,
+  HabitatId,
   buildRoundChoices,
+  getAnimalsForHabitat,
+  getCluesForDifficulty,
+  getPointsForClue,
+  loadUsedAnimalIds,
+  saveUsedAnimalIds,
   shuffleArray
 } from './animalCluesData';
 import { AnimalIllustration, MysteryPassIllustration } from './AnimalIllustrations';
@@ -67,7 +77,19 @@ export const GuessMyAnimalGame: React.FC<GuessMyAnimalGameProps> = ({
   const [scores, setScores] = useState<{ p1: number; p2: number }>({ p1: 0, p2: 0 });
   const [roundNumber, setRoundNumber] = useState<number>(1);
   const [targetEndRound, setTargetEndRound] = useState<number>(ROUNDS_PER_SET);
-  const [usedAnimalIds, setUsedAnimalIds] = useState<AnimalId[]>([]);
+  const [habitat, setHabitat] = useState<HabitatId>('all');
+  const [difficulty, setDifficulty] = useState<DifficultyId>('easy');
+  const [usedAnimalIds, setUsedAnimalIds] = useState<AnimalId[]>(() => loadUsedAnimalIds());
+
+  // Persist discovered animals locally so they don't repeat across sessions
+  useEffect(() => {
+    saveUsedAnimalIds(usedAnimalIds);
+  }, [usedAnimalIds]);
+
+  const diffConfig = DIFFICULTY_CONFIG[difficulty];
+  const habitatMeta = HABITATS.find(h => h.id === habitat) || HABITATS[0];
+  const packAnimals = getAnimalsForHabitat(habitat);
+  const discoveredInPack = packAnimals.filter(a => usedAnimalIds.includes(a.id)).length;
 
   // Current round state
   const [pickerChoices, setPickerChoices] = useState<GuessAnimalItem[]>([]);
@@ -140,10 +162,20 @@ export const GuessMyAnimalGame: React.FC<GuessMyAnimalGameProps> = ({
   }, [phase, timeLeft, secretAnimal]);
 
   const setupRound = useCallback(
-    (nextRound: number, currentUsedIds: AnimalId[]) => {
-      const { choices, resetUsedPool } = buildRoundChoices(currentUsedIds);
+    (
+      nextRound: number,
+      currentUsedIds: AnimalId[],
+      selectedHabitat: HabitatId,
+      selectedDifficulty: DifficultyId
+    ) => {
+      const { choices, resetUsedPool } = buildRoundChoices(
+        currentUsedIds,
+        selectedHabitat,
+        selectedDifficulty
+      );
       if (resetUsedPool) {
-        setUsedAnimalIds([]);
+        const packIds = new Set(getAnimalsForHabitat(selectedHabitat).map(a => a.id));
+        setUsedAnimalIds(prev => prev.filter(id => !packIds.has(id)));
       }
       setPickerChoices(choices);
       setGuesserChoices([]);
@@ -173,9 +205,12 @@ export const GuessMyAnimalGame: React.FC<GuessMyAnimalGameProps> = ({
     setPlayer2Name(cleanP2);
     setScores({ p1: 0, p2: 0 });
     setTargetEndRound(ROUNDS_PER_SET);
-    setUsedAnimalIds([]);
 
-    const { choices } = buildRoundChoices([]);
+    const { choices, resetUsedPool } = buildRoundChoices(usedAnimalIds, habitat, difficulty);
+    if (resetUsedPool) {
+      const packIds = new Set(getAnimalsForHabitat(habitat).map(a => a.id));
+      setUsedAnimalIds(prev => prev.filter(id => !packIds.has(id)));
+    }
     setPickerChoices(choices);
     setGuesserChoices([]);
     setSecretAnimal(null);
@@ -198,18 +233,27 @@ export const GuessMyAnimalGame: React.FC<GuessMyAnimalGameProps> = ({
     setScores({ p1: 0, p2: 0 });
     setRoundNumber(1);
     setTargetEndRound(ROUNDS_PER_SET);
-    setUsedAnimalIds([]);
     setSecretAnimal(null);
+  };
+
+  const handleResetDiscoveredPack = () => {
+    guessAnimalAudio.playPop(stats.soundEnabled);
+    if (habitat === 'all') {
+      setUsedAnimalIds([]);
+    } else {
+      const packIds = new Set(getAnimalsForHabitat(habitat).map(a => a.id));
+      setUsedAnimalIds(prev => prev.filter(id => !packIds.has(id)));
+    }
   };
 
   const handleClueGiverPick = (animal: GuessAnimalItem) => {
     guessAnimalAudio.playPop(stats.soundEnabled);
 
-    // Record this animal as used so it doesn't repeat until all 18 have been played
+    // Record this animal as seen so it doesn't repeat until the pack is exhausted
     setUsedAnimalIds(prev => (prev.includes(animal.id) ? prev : [...prev, animal.id]));
     setSecretAnimal(animal);
 
-    // Shuffle the 4 choices again so position gives zero hint to the guessing player
+    // Shuffle the choices again so position gives zero hint to the guessing player
     setGuesserChoices(shuffleArray(pickerChoices));
     setPhase('PASS_DEVICE');
 
@@ -228,7 +272,8 @@ export const GuessMyAnimalGame: React.FC<GuessMyAnimalGameProps> = ({
     setTimeLeft(ROUND_TIME_SECONDS);
     setPhase('GUESSING');
 
-    speak(`Clue 1: ${secretAnimal.clues[0]}`, { enabled: stats.soundEnabled });
+    const activeClues = getCluesForDifficulty(secretAnimal, difficulty);
+    speak(`Clue 1: ${activeClues[0]}`, { enabled: stats.soundEnabled });
   };
 
   const handleRevealNextClue = () => {
@@ -238,14 +283,16 @@ export const GuessMyAnimalGame: React.FC<GuessMyAnimalGameProps> = ({
     setEncouragementMsg('');
     guessAnimalAudio.playPop(stats.soundEnabled);
 
-    speak(`Clue ${nextClueIndex}: ${secretAnimal.clues[nextClueIndex - 1]}`, {
+    const activeClues = getCluesForDifficulty(secretAnimal, difficulty);
+    speak(`Clue ${nextClueIndex}: ${activeClues[nextClueIndex - 1]}`, {
       enabled: stats.soundEnabled
     });
   };
 
   const handleSpeakCurrentClues = () => {
     if (!secretAnimal) return;
-    const latestClue = secretAnimal.clues[cluesRevealed - 1];
+    const activeClues = getCluesForDifficulty(secretAnimal, difficulty);
+    const latestClue = activeClues[cluesRevealed - 1];
     speak(`Clue ${cluesRevealed}: ${latestClue}`, { enabled: stats.soundEnabled });
   };
 
@@ -255,7 +302,7 @@ export const GuessMyAnimalGame: React.FC<GuessMyAnimalGameProps> = ({
 
     if (choice.id === secretAnimal.id) {
       // Correct guess!
-      const earned = cluesRevealed === 1 ? 2 : 1; // 1 point + 1 bonus for first clue!
+      const earned = getPointsForClue(cluesRevealed, difficulty);
       setRoundPointsEarned(earned);
       setRoundOutcome('guessed');
       setScores(prev =>
@@ -320,21 +367,20 @@ export const GuessMyAnimalGame: React.FC<GuessMyAnimalGameProps> = ({
       return;
     }
 
-    setupRound(roundNumber + 1, usedAnimalIds);
+    setupRound(roundNumber + 1, usedAnimalIds, habitat, difficulty);
   };
 
   const handleContinuePlaying = () => {
     stopSpeech();
     setTargetEndRound(prev => prev + ROUNDS_PER_SET);
-    setupRound(roundNumber + 1, usedAnimalIds);
+    setupRound(roundNumber + 1, usedAnimalIds, habitat, difficulty);
   };
 
   const handlePlayAgainSamePlayers = () => {
     stopSpeech();
     setScores({ p1: 0, p2: 0 });
     setTargetEndRound(ROUNDS_PER_SET);
-    setUsedAnimalIds([]);
-    setupRound(1, []);
+    setupRound(1, usedAnimalIds, habitat, difficulty);
   };
 
   const handleBackHome = () => {
@@ -433,12 +479,15 @@ export const GuessMyAnimalGame: React.FC<GuessMyAnimalGameProps> = ({
           </div>
 
           {/* Round Indicator */}
-          <div className="bg-white rounded-2xl p-3 border-2 border-amber-200 flex flex-col items-center justify-center text-center">
+          <div className="bg-white rounded-2xl p-2.5 sm:p-3 border-2 border-amber-200 flex flex-col items-center justify-center text-center">
             <span className="text-[11px] font-bold text-amber-700 uppercase tracking-wide">
               Round
             </span>
-            <span className="font-heading font-bold text-lg sm:text-xl text-slate-800 tabular-nums">
+            <span className="font-heading font-bold text-lg sm:text-xl text-slate-800 tabular-nums leading-tight">
               {roundNumber} / {targetEndRound}
+            </span>
+            <span className="text-[11px] font-bold text-slate-500 whitespace-nowrap">
+              {habitatMeta.emoji} {diffConfig.label}
             </span>
           </div>
 
@@ -471,42 +520,149 @@ export const GuessMyAnimalGame: React.FC<GuessMyAnimalGameProps> = ({
               <AnimalIllustration animalId="giraffe" className="w-full h-full" />
             </div>
             <div className="w-20 h-20 sm:w-24 sm:h-24 animate-float">
-              <AnimalIllustration animalId="elephant" className="w-full h-full" />
+              <AnimalIllustration animalId="octopus" className="w-full h-full" />
             </div>
             <div className="w-20 h-20 sm:w-24 sm:h-24 animate-bounce-gentle">
-              <AnimalIllustration animalId="penguin" className="w-full h-full" />
+              <AnimalIllustration animalId="panda" className="w-full h-full" />
             </div>
           </div>
 
           <h2 className="text-3xl sm:text-4xl font-heading font-bold text-amber-950 mb-2">
             Guess My Animal
           </h2>
-          <p className="text-slate-600 font-medium text-sm sm:text-base max-w-md mx-auto mb-6">
-            A playful two-player guessing game to share on one screen! Pick a secret animal, pass the device, and guess from spoken clues.
+          <p className="text-slate-600 font-medium text-sm sm:text-base max-w-md mx-auto mb-5">
+            {GUESS_ANIMALS.length} animals across 4 habitats! Pick a secret animal, pass the device, and guess from spoken clues.
           </p>
 
           {/* Visual 3-step How to Play */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6 text-left">
-            <div className="bg-amber-50 p-3.5 rounded-2xl border border-amber-200 flex items-center sm:flex-col sm:text-center gap-3 sm:gap-1.5">
-              <span className="text-3xl shrink-0">🤫</span>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3 mb-5 text-left">
+            <div className="bg-amber-50 p-3 rounded-2xl border border-amber-200 flex items-center sm:flex-col sm:text-center gap-3 sm:gap-1">
+              <span className="text-2xl sm:text-3xl shrink-0">🤫</span>
               <div>
                 <p className="font-heading font-bold text-sm text-amber-950">1. Pick Secretly</p>
-                <p className="text-xs text-slate-600">Choose 1 of 4 cute animals</p>
+                <p className="text-xs text-slate-600">
+                  Choose 1 of {diffConfig.choiceCount} animals
+                </p>
               </div>
             </div>
-            <div className="bg-sky-50 p-3.5 rounded-2xl border border-sky-200 flex items-center sm:flex-col sm:text-center gap-3 sm:gap-1.5">
-              <span className="text-3xl shrink-0">📱</span>
+            <div className="bg-sky-50 p-3 rounded-2xl border border-sky-200 flex items-center sm:flex-col sm:text-center gap-3 sm:gap-1">
+              <span className="text-2xl sm:text-3xl shrink-0">📱</span>
               <div>
                 <p className="font-heading font-bold text-sm text-sky-950">2. Pass Device</p>
                 <p className="text-xs text-slate-600">Hand it to the other player</p>
               </div>
             </div>
-            <div className="bg-emerald-50 p-3.5 rounded-2xl border border-emerald-200 flex items-center sm:flex-col sm:text-center gap-3 sm:gap-1.5">
-              <span className="text-3xl shrink-0">🌟</span>
+            <div className="bg-emerald-50 p-3 rounded-2xl border border-emerald-200 flex items-center sm:flex-col sm:text-center gap-3 sm:gap-1">
+              <span className="text-2xl sm:text-3xl shrink-0">🌟</span>
               <div>
                 <p className="font-heading font-bold text-sm text-emerald-950">3. Guess & Switch</p>
                 <p className="text-xs text-slate-600">Listen to clues & take turns!</p>
               </div>
+            </div>
+          </div>
+
+          {/* Habitat Pack Selector */}
+          <div className="bg-sky-50/70 rounded-2xl p-4 border-2 border-sky-200 mb-4 text-left">
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+              <span className="font-heading font-bold text-sm text-sky-950">
+                Habitat Pack
+              </span>
+              <div className="flex items-center gap-2 text-xs font-bold text-sky-800">
+                <span className="tabular-nums">
+                  {discoveredInPack} / {packAnimals.length} seen
+                </span>
+                {discoveredInPack > 0 && (
+                  <button
+                    type="button"
+                    onClick={handleResetDiscoveredPack}
+                    className="underline hover:text-sky-950 cursor-pointer"
+                  >
+                    Reset
+                  </button>
+                )}
+              </div>
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+              {HABITATS.map(h => {
+                const isSelected = habitat === h.id;
+                const hAnimals = getAnimalsForHabitat(h.id);
+                const hSeen = hAnimals.filter(a => usedAnimalIds.includes(a.id)).length;
+                return (
+                  <button
+                    key={h.id}
+                    type="button"
+                    onClick={() => {
+                      guessAnimalAudio.playPop(stats.soundEnabled);
+                      setHabitat(h.id);
+                    }}
+                    className={`min-h-[56px] px-2.5 py-2 rounded-2xl border-2 text-center transition-all cursor-pointer flex flex-col items-center justify-center ${
+                      isSelected
+                        ? 'bg-sky-500 border-sky-700 text-white shadow-sm'
+                        : 'bg-white border-sky-200 text-slate-700 hover:bg-sky-100'
+                    } ${h.id === 'all' ? 'col-span-2 sm:col-span-1' : ''}`}
+                  >
+                    <span className="text-lg leading-none mb-0.5" aria-hidden="true">
+                      {h.emoji}
+                    </span>
+                    <span className="font-heading font-bold text-xs leading-tight whitespace-nowrap">
+                      {h.id === 'all' ? 'All Packs' : h.label}
+                    </span>
+                    <span
+                      className={`text-[10px] font-bold tabular-nums mt-0.5 ${
+                        isSelected ? 'text-sky-100' : 'text-slate-400'
+                      }`}
+                    >
+                      {hSeen}/{hAnimals.length}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Difficulty Selector */}
+          <div className="bg-emerald-50/70 rounded-2xl p-4 border-2 border-emerald-200 mb-4 text-left">
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+              <span className="font-heading font-bold text-sm text-emerald-950">
+                Difficulty
+              </span>
+              <span className="text-xs font-bold text-emerald-800">
+                {diffConfig.shortDesc}
+              </span>
+            </div>
+            <div className="grid grid-cols-3 gap-2">
+              {(['easy', 'medium', 'hard'] as DifficultyId[]).map(level => {
+                const cfg = DIFFICULTY_CONFIG[level];
+                const isSelected = difficulty === level;
+                return (
+                  <button
+                    key={level}
+                    type="button"
+                    onClick={() => {
+                      guessAnimalAudio.playPop(stats.soundEnabled);
+                      setDifficulty(level);
+                    }}
+                    className={`min-h-[48px] px-3 py-2 rounded-2xl border-2 font-heading font-bold text-sm transition-all cursor-pointer flex flex-col items-center justify-center ${
+                      isSelected
+                        ? level === 'easy'
+                          ? 'bg-emerald-500 border-emerald-700 text-white shadow-sm'
+                          : level === 'medium'
+                          ? 'bg-amber-500 border-amber-700 text-white shadow-sm'
+                          : 'bg-orange-500 border-orange-700 text-white shadow-sm'
+                        : 'bg-white border-emerald-200 text-slate-700 hover:bg-emerald-100'
+                    }`}
+                  >
+                    <span className="whitespace-nowrap">{cfg.label}</span>
+                    <span
+                      className={`text-[10px] font-bold ${
+                        isSelected ? 'text-white/90' : 'text-slate-400'
+                      }`}
+                    >
+                      {cfg.choiceCount} choices
+                    </span>
+                  </button>
+                );
+              })}
             </div>
           </div>
 
@@ -565,7 +721,7 @@ export const GuessMyAnimalGame: React.FC<GuessMyAnimalGameProps> = ({
           </button>
 
           <p className="text-xs text-slate-400 font-semibold mt-4">
-            5 Rounds · First-Clue Bonus Point · Works 100% Offline
+            5 Rounds · {diffConfig.label} · {habitatMeta.label} · Works Offline
           </p>
         </div>
       )}
@@ -586,7 +742,13 @@ export const GuessMyAnimalGame: React.FC<GuessMyAnimalGameProps> = ({
             </p>
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div
+            className={
+              pickerChoices.length > 4
+                ? 'grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3.5'
+                : 'grid grid-cols-2 gap-4'
+            }
+          >
             {pickerChoices.map(animal => (
               <div
                 key={animal.id}
@@ -599,7 +761,11 @@ export const GuessMyAnimalGame: React.FC<GuessMyAnimalGameProps> = ({
                     handleClueGiverPick(animal);
                   }
                 }}
-                className={`relative ${animal.cardBg} ${animal.borderColor} border-4 rounded-3xl p-4 sm:p-5 flex flex-col items-center justify-center gap-2 shadow-md hover:shadow-xl hover:-translate-y-1 active:scale-95 transition-all cursor-pointer select-none min-h-[170px] sm:min-h-[200px]`}
+                className={`relative ${animal.cardBg} ${animal.borderColor} border-4 rounded-3xl flex flex-col items-center justify-center gap-1.5 shadow-md hover:shadow-xl hover:-translate-y-1 active:scale-95 transition-all cursor-pointer select-none ${
+                  pickerChoices.length > 4
+                    ? 'p-3 sm:p-4 min-h-[145px] sm:min-h-[175px]'
+                    : 'p-4 sm:p-5 min-h-[170px] sm:min-h-[200px]'
+                }`}
               >
                 <button
                   type="button"
@@ -607,7 +773,7 @@ export const GuessMyAnimalGame: React.FC<GuessMyAnimalGameProps> = ({
                     e.stopPropagation();
                     speak(animal.name, { enabled: stats.soundEnabled });
                   }}
-                  className="absolute top-2.5 right-2.5 p-2 bg-white/85 hover:bg-white text-slate-700 rounded-full shadow-sm cursor-pointer"
+                  className="absolute top-2 right-2 p-2 bg-white/85 hover:bg-white text-slate-700 rounded-full shadow-sm cursor-pointer"
                   aria-label={`Hear ${animal.name}`}
                   title={`Hear "${animal.name}"`}
                 >
@@ -616,9 +782,17 @@ export const GuessMyAnimalGame: React.FC<GuessMyAnimalGameProps> = ({
 
                 <AnimalIllustration
                   animalId={animal.id}
-                  className="w-28 h-28 sm:w-32 sm:h-32"
+                  className={
+                    pickerChoices.length > 4
+                      ? 'w-20 h-20 sm:w-24 sm:h-24'
+                      : 'w-28 h-28 sm:w-32 sm:h-32'
+                  }
                 />
-                <span className="font-heading font-bold text-lg sm:text-xl text-slate-800">
+                <span
+                  className={`font-heading font-bold text-slate-800 ${
+                    pickerChoices.length > 4 ? 'text-base sm:text-lg' : 'text-lg sm:text-xl'
+                  }`}
+                >
                   {animal.name}
                 </span>
               </div>
@@ -685,8 +859,10 @@ export const GuessMyAnimalGame: React.FC<GuessMyAnimalGameProps> = ({
 
             {/* Revealed Clues List */}
             <div className="space-y-2.5 mb-4">
-              {secretAnimal.clues.slice(0, cluesRevealed).map((clueText, idx) => {
-                const isLatest = idx === cluesRevealed - 1;
+              {getCluesForDifficulty(secretAnimal, difficulty)
+                .slice(0, cluesRevealed)
+                .map((clueText, idx) => {
+                  const isLatest = idx === cluesRevealed - 1;
                 return (
                   <div
                     key={idx}
@@ -745,11 +921,17 @@ export const GuessMyAnimalGame: React.FC<GuessMyAnimalGameProps> = ({
               )}
             </div>
 
-            {/* First Clue Bonus tip */}
-            {cluesRevealed === 1 && !encouragementMsg && (
+            {/* Bonus Points Tip */}
+            {!encouragementMsg && cluesRevealed < 3 && (
               <p className="text-xs font-bold text-emerald-700 mt-3 flex items-center gap-1.5">
                 <Sparkles className="w-3.5 h-3.5" />
-                <span>Bonus tip: Guess on Clue 1 to earn +1 bonus point!</span>
+                <span>
+                  {difficulty === 'easy'
+                    ? cluesRevealed === 1
+                      ? 'Bonus tip: Guess on Clue 1 to earn +2 points!'
+                      : 'Take your time and pick the matching animal!'
+                    : `Guess now on Clue ${cluesRevealed} to earn +${getPointsForClue(cluesRevealed, difficulty)} points!`}
+                </span>
               </p>
             )}
 
@@ -761,10 +943,17 @@ export const GuessMyAnimalGame: React.FC<GuessMyAnimalGameProps> = ({
             )}
           </div>
 
-          {/* 4 Answer Animal Choices */}
-          <div className="grid grid-cols-2 gap-3.5 sm:gap-4">
+          {/* 4 or 6 Answer Animal Choices */}
+          <div
+            className={
+              guesserChoices.length > 4
+                ? 'grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3.5'
+                : 'grid grid-cols-2 gap-3.5 sm:gap-4'
+            }
+          >
             {guesserChoices.map(choice => {
               const isTriedWrong = wrongGuessIds.includes(choice.id);
+              const isSixGrid = guesserChoices.length > 4;
               return (
                 <div
                   key={choice.id}
@@ -778,7 +967,11 @@ export const GuessMyAnimalGame: React.FC<GuessMyAnimalGameProps> = ({
                     }
                   }}
                   aria-disabled={isTriedWrong}
-                  className={`relative rounded-3xl p-4 border-4 flex flex-col items-center justify-center gap-1.5 transition-all select-none min-h-[160px] sm:min-h-[185px] ${
+                  className={`relative rounded-3xl border-4 flex flex-col items-center justify-center gap-1 transition-all select-none ${
+                    isSixGrid
+                      ? 'p-3 min-h-[140px] sm:min-h-[168px]'
+                      : 'p-4 min-h-[160px] sm:min-h-[185px]'
+                  } ${
                     isTriedWrong
                       ? 'bg-slate-100 border-slate-200 opacity-50 cursor-not-allowed'
                       : `${choice.cardBg} ${choice.borderColor} shadow-md hover:shadow-xl hover:-translate-y-1 active:scale-95 cursor-pointer`
@@ -791,7 +984,7 @@ export const GuessMyAnimalGame: React.FC<GuessMyAnimalGameProps> = ({
                         e.stopPropagation();
                         speak(choice.name, { enabled: stats.soundEnabled });
                       }}
-                      className="absolute top-2.5 right-2.5 p-2 bg-white/85 hover:bg-white text-slate-700 rounded-full shadow-sm cursor-pointer"
+                      className="absolute top-2 right-2 p-2 bg-white/85 hover:bg-white text-slate-700 rounded-full shadow-sm cursor-pointer"
                       aria-label={`Hear ${choice.name}`}
                       title={`Hear "${choice.name}"`}
                     >
@@ -801,9 +994,17 @@ export const GuessMyAnimalGame: React.FC<GuessMyAnimalGameProps> = ({
 
                   <AnimalIllustration
                     animalId={choice.id}
-                    className="w-24 h-24 sm:w-28 sm:h-28"
+                    className={
+                      isSixGrid
+                        ? 'w-20 h-20 sm:w-24 sm:h-24'
+                        : 'w-24 h-24 sm:w-28 sm:h-28'
+                    }
                   />
-                  <span className="font-heading font-bold text-lg text-slate-800">
+                  <span
+                    className={`font-heading font-bold text-slate-800 ${
+                      isSixGrid ? 'text-base sm:text-lg' : 'text-lg'
+                    }`}
+                  >
                     {choice.name}
                   </span>
                   {isTriedWrong && (
@@ -827,7 +1028,11 @@ export const GuessMyAnimalGame: React.FC<GuessMyAnimalGameProps> = ({
                 <Star className="w-4 h-4 fill-amber-400 text-amber-500" />
                 <span>
                   Great job, {guesserName}! +{roundPointsEarned}{' '}
-                  {roundPointsEarned === 1 ? 'Point' : 'Points (First Clue Bonus!)'}
+                  {roundPointsEarned === 1
+                    ? 'Point'
+                    : roundPointsEarned === 3
+                    ? 'Points (First Clue Bonus!)'
+                    : 'Points (Bonus!)'}
                 </span>
               </>
             ) : (

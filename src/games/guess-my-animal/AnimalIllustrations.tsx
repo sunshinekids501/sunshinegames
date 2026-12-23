@@ -1,5 +1,6 @@
 import React from 'react';
 import { AnimalId } from './animalCluesData';
+import { ExtraAnimalIllustration } from './ExtraAnimalIllustrations';
 
 interface AnimalIllustrationProps {
   animalId: AnimalId;
@@ -530,6 +531,8 @@ export const AnimalIllustration: React.FC<AnimalIllustrationProps> = ({
           <path d="M74 88 Q80 93 86 88" stroke="#451A03" strokeWidth="2.3" fill="none" strokeLinecap="round" />
         </svg>
       );
+    default:
+      return <ExtraAnimalIllustration animalId={animalId} className={className} />;
   }
 };
 
