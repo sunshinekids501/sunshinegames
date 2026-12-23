@@ -231,7 +231,7 @@ export const GUESS_ANIMALS: GuessAnimalItem[] = [
     name: 'Bee',
     clues: [
       'I am a tiny flying bug with yellow and black stripes.',
-      'I visit colourful flowers all day.',
+      'I visit colorful flowers all day.',
       'I make sweet honey and go buzz!'
     ],
     fact: 'Bees do a little wiggle dance to tell their friends where to find the best flowers!',

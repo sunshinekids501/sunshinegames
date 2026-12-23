@@ -68,7 +68,7 @@ export const BUBBLE_STAGES: StageConfig[] = [
   {
     stage: 2,
     name: 'Bubble Party',
-    subtitle: 'Lots of cheerful, colourful bubbles floating together!',
+    subtitle: 'Lots of cheerful, colorful bubbles floating together!',
     icon: '🎉',
     targetScore: 250,
     spawnIntervalMs: 1000,
@@ -82,7 +82,7 @@ export const BUBBLE_STAGES: StageConfig[] = [
       surprise: 0.25
     },
     badgeColor: 'bg-emerald-100 text-emerald-800 border-emerald-300',
-    praisePhrases: ['Bubble Party!', 'Super pop!', 'Colourful!', 'Wonderful!']
+    praisePhrases: ['Bubble Party!', 'Super pop!', 'Colorful!', 'Wonderful!']
   },
   {
     stage: 3,

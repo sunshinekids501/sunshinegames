@@ -1,6 +1,6 @@
-import React from 'react';
-import { GAMES } from '../games/catalog';
-import { Play, Sparkles, Star, Lock, Dices, ArrowDown, CheckCircle2, ShieldCheck, Heart } from 'lucide-react';
+import React, { useState } from 'react';
+import { GAME_CATEGORIES, GAMES, pickRandomAvailableGame } from '../games/catalog';
+import { ArrowDown, ArrowRight, ChevronDown, Dices, Sparkles, Star, Trophy } from 'lucide-react';
 
 interface GameHubProps {
   onSelectGame: (gameId: string) => void;
@@ -17,12 +17,18 @@ export const GameHub: React.FC<GameHubProps> = ({
   score,
   stickerCount = 1
 }) => {
+  const [isParentsExpanded, setIsParentsExpanded] = useState<boolean>(false);
   const availableGames = GAMES.filter(g => g.isAvailable);
+  const stickerLabel = stickerCount === 1 ? 'Sticker' : 'Stickers';
+
+  const handleLaunchGame = (gameId: string) => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    onSelectGame(gameId);
+  };
 
   const handleQuickPlay = () => {
-    const randomGame = availableGames[Math.floor(Math.random() * availableGames.length)] || availableGames[0];
-    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
-    onSelectGame(randomGame.id);
+    const randomGame = pickRandomAvailableGame();
+    handleLaunchGame(randomGame.id);
   };
 
   const scrollToGames = () => {
@@ -30,372 +36,254 @@ export const GameHub: React.FC<GameHubProps> = ({
   };
 
   return (
-    <div className="max-w-6xl mx-auto px-4 py-6">
-      {/* Opening Hero Banner */}
-      <div className="bg-gradient-to-r from-amber-400 via-orange-400 to-yellow-400 rounded-3xl p-6 md:p-10 text-white shadow-xl mb-8 relative overflow-hidden border-4 border-amber-200">
-        <div className="absolute right-4 -bottom-6 text-9xl opacity-20 select-none pointer-events-none hidden sm:block">
-          🧸✨🎨
+    <div className="max-w-6xl mx-auto px-3 sm:px-6 pb-8">
+      {/* Compact Hero Banner — keeps first game row visible on mobile */}
+      <section className="rounded-3xl bg-gradient-to-br from-amber-400 via-orange-400 to-amber-500 p-5 sm:p-8 text-white shadow-md mb-3 sm:mb-5 relative overflow-hidden">
+        <div
+          aria-hidden="true"
+          className="absolute -right-2 -bottom-6 text-8xl sm:text-9xl opacity-15 select-none pointer-events-none hidden sm:block"
+        >
+          🧸
         </div>
 
-        <div className="max-w-3xl relative z-10">
-          <div className="flex flex-wrap items-center gap-2 mb-3">
-            <span className="bg-white/30 text-amber-950 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider backdrop-blur-sm inline-block">
-              🌟 {availableGames.length}-in-1 Learning Arcade for Kids Ages 4–7
-            </span>
-            <span className="bg-amber-600/30 text-white text-xs font-bold px-3 py-1 rounded-full backdrop-blur-sm inline-block border border-white/30">
-              🛡️ 100% Ad-Free & Offline Safe
-            </span>
-          </div>
-
-          <h1 className="text-3xl md:text-5xl font-heading font-bold mb-3 leading-tight drop-shadow-sm">
-            Play, Learn & Grow in TinyTots Arcade!
-          </h1>
-
-          <p className="text-amber-50 text-base md:text-lg mb-6 font-medium leading-relaxed max-w-2xl">
-            Nine colorful learning games and stories made for curious little minds — listen along to picture storybooks, build phonics words, count yummy fruits, pop rainbow bubbles, complete shape trains, find hidden animals, match memory pairs, play Guess My Animal, and solve Bunny Maze!
+        <div className="max-w-2xl relative z-10">
+          <p className="text-xs font-bold text-amber-50/95 tracking-wide mb-1.5">
+            Ages 4–7 · 100% ad-free · Offline safe
           </p>
 
-          {/* Action Buttons */}
-          <div className="flex flex-wrap items-center gap-3 mb-6">
+          <h1 className="text-2xl sm:text-4xl font-heading font-bold leading-tight [text-wrap:balance] drop-shadow-sm">
+            Play, learn &amp; grow.
+          </h1>
+
+          <p className="text-amber-50 text-sm sm:text-base mt-1.5 mb-4 sm:mb-5 font-medium">
+            {availableGames.length} colorful learning games and read-along stories.
+          </p>
+
+          <div className="flex flex-wrap items-center gap-3 sm:gap-4">
             <button
+              type="button"
               onClick={handleQuickPlay}
-              className="px-6 py-3.5 bg-white text-amber-950 hover:bg-amber-50 rounded-2xl font-heading font-bold text-base shadow-lg transition-transform hover:scale-105 active:scale-95 border-b-4 border-amber-300 cursor-pointer flex items-center gap-2.5"
+              className="min-h-[44px] px-5 bg-white text-amber-950 hover:bg-amber-50 rounded-2xl font-heading font-bold text-sm sm:text-base shadow-sm transition-transform active:scale-[0.98] border-b-2 border-amber-300 cursor-pointer flex items-center gap-2 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-orange-400"
             >
-              <Dices className="w-5 h-5 text-amber-700" />
-              <span>Quick Play Random Game</span>
+              <Dices className="w-4 h-4 sm:w-5 sm:h-5 text-amber-700 shrink-0" />
+              <span>Pick a Random Game</span>
             </button>
 
             <button
+              type="button"
               onClick={scrollToGames}
-              className="px-5 py-3.5 bg-amber-600/40 hover:bg-amber-600/60 text-white rounded-2xl font-heading font-bold text-base backdrop-blur-md transition-all border-2 border-white/40 cursor-pointer flex items-center gap-2"
+              className="min-h-[44px] px-2 text-white/95 hover:text-white font-heading font-bold text-sm underline underline-offset-4 decoration-white/60 hover:decoration-white transition-colors cursor-pointer flex items-center gap-1 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white rounded-lg"
             >
-              <ArrowDown className="w-5 h-5 text-white" />
-              <span>Browse {availableGames.length} Games</span>
-            </button>
-
-            <button
-              onClick={onOpenStickers}
-              className="px-5 py-3.5 bg-yellow-400 hover:bg-yellow-300 text-amber-950 rounded-2xl font-heading font-bold text-base shadow-md transition-transform hover:scale-105 active:scale-95 border-b-4 border-yellow-600 cursor-pointer flex items-center gap-2"
-            >
-              <Star className="w-5 h-5 fill-amber-900 text-amber-900" />
-              <span>Sticker Book ({stickerCount})</span>
+              <span>Browse games</span>
+              <ArrowDown className="w-4 h-4 shrink-0" />
             </button>
           </div>
-
-          {/* 5-Game 1-Tap Quick Launcher Strip */}
-          <div className="pt-4 border-t border-white/20 flex flex-wrap items-center gap-2">
-            <span className="text-xs font-bold text-amber-100 uppercase tracking-wider mr-1">
-              Quick Launch:
-            </span>
-            {availableGames.map(game => (
-              <button
-                key={game.id}
-                onClick={() => {
-                  window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
-                  onSelectGame(game.id);
-                }}
-                className="flex items-center gap-1.5 px-3 py-1.5 bg-white/20 hover:bg-white/35 text-white rounded-xl text-xs font-heading font-bold backdrop-blur-sm transition-all hover:scale-105 cursor-pointer border border-white/30"
-              >
-                <span>{game.icon}</span>
-                <span>{game.title}</span>
-              </button>
-            ))}
-          </div>
         </div>
-      </div>
+      </section>
 
-      {/* Upgraded Stats Bar */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-10">
-        <div className="bg-white p-5 rounded-3xl shadow-md border-2 border-amber-200 flex items-center gap-4">
-          <div className="p-4 bg-cyan-100 text-cyan-600 rounded-2xl text-3xl">🎮</div>
-          <div>
-            <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">Arcade Games</p>
-            <h3 className="text-2xl font-heading font-bold text-slate-800">{availableGames.length} Ready to Play</h3>
-            <p className="text-xs text-slate-500">Phonics, Math, Shapes, Bubbles & Memory</p>
-          </div>
-        </div>
-
-        <div className="bg-white p-5 rounded-3xl shadow-md border-2 border-amber-200 flex items-center gap-4">
-          <div className="p-4 bg-yellow-100 text-yellow-600 rounded-2xl text-3xl">🏆</div>
-          <div>
-            <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">Total Score</p>
-            <h3 className="text-2xl font-heading font-bold text-slate-800">{score} Points</h3>
-            <p className="text-xs text-slate-500">Earned across all arcade games</p>
-          </div>
-        </div>
-
-        <div className="bg-white p-5 rounded-3xl shadow-md border-2 border-amber-200 flex items-center gap-4">
-          <div className="p-4 bg-amber-100 text-amber-600 rounded-2xl text-3xl">⭐</div>
-          <div>
-            <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">Rewards</p>
-            <h3 className="text-2xl font-heading font-bold text-slate-800">{stickerCount} Stickers</h3>
-            <p className="text-xs text-slate-500">{wordsCompleted} Words & milestones met</p>
-          </div>
-        </div>
-      </div>
-
-      {/* Game Grid Section */}
-      <div className="mb-12" id="games">
-        <div className="flex items-center justify-between mb-6">
-          <div>
-            <h2 className="text-2xl md:text-3xl font-heading font-bold text-slate-800 flex items-center gap-2">
-              <span>🎮</span>
-              <span>Arcade Games Collection</span>
-            </h2>
-            <p className="text-xs text-slate-500 mt-0.5">
-              Choose any game below to play immediately. No login or installation required.
-            </p>
-          </div>
-          <span className="text-xs font-bold text-amber-800 bg-amber-100 px-3 py-1.5 rounded-full border border-amber-300">
-            {availableGames.length} Interactive Games
+      {/* Compact Single-Line Summary Strip */}
+      <div
+        aria-label="Progress summary"
+        className="bg-white rounded-2xl border border-amber-200 px-3 sm:px-6 py-2.5 sm:py-3 mb-5 sm:mb-8 flex items-center justify-between gap-2 text-xs sm:text-sm"
+      >
+        <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
+          <Trophy className="w-4 h-4 text-amber-500 shrink-0" aria-hidden="true" />
+          <span className="font-heading font-bold text-slate-800 tabular-nums whitespace-nowrap">
+            {score}
+          </span>
+          <span className="text-slate-500 font-medium truncate">
+            {score === 1 ? 'pt' : 'pts'}
           </span>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          {GAMES.map(game => (
-            <div
-              key={game.id}
-              className={`bg-white rounded-3xl p-5 shadow-md border-2 border-amber-200 flex flex-col justify-between transition-all relative overflow-hidden ${
-                game.isAvailable ? 'hover:shadow-xl hover:-translate-y-1' : 'opacity-80'
-              }`}
-            >
-              <div>
-                <div className="flex items-center justify-between mb-3">
-                  <span className="text-4xl">{game.icon}</span>
-                  <span className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full ${
-                    game.isAvailable ? 'bg-amber-100 text-amber-800 border border-amber-300' : 'bg-slate-100 text-slate-500 border border-slate-200'
-                  }`}>
-                    {game.badge}
-                  </span>
-                </div>
+        <span aria-hidden="true" className="text-amber-200 font-bold select-none">·</span>
 
-                {game.id === 'storybook' && (
-                  <div className="w-full h-36 mb-3 rounded-2xl overflow-hidden bg-gradient-to-r from-indigo-500 via-purple-500 to-amber-500 relative border border-amber-300 shadow-sm flex items-center justify-center">
-                    <img
-                      src="/storybook/images/Thumbnail.jpg"
-                      alt="Storybook Cover Illustration"
-                      referrerPolicy="no-referrer"
-                      className="w-full h-full object-cover"
-                      onError={(e) => {
-                        e.currentTarget.style.display = 'none';
-                      }}
-                    />
-                  </div>
-                )}
+        <button
+          type="button"
+          onClick={onOpenStickers}
+          className="flex items-center gap-1.5 sm:gap-2 min-w-0 hover:text-amber-700 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 rounded-lg px-1 py-0.5"
+        >
+          <Sparkles className="w-4 h-4 text-orange-500 shrink-0" aria-hidden="true" />
+          <span className="font-heading font-bold text-slate-800 tabular-nums whitespace-nowrap">
+            {stickerCount} {stickerLabel}
+          </span>
+        </button>
 
-                <span className="text-[11px] font-bold text-amber-600 uppercase tracking-wider">{game.age}</span>
-                <h3 className="text-lg font-heading font-bold text-slate-800 mt-1 mb-1.5">{game.title}</h3>
-                <p className="text-slate-600 text-xs mb-4 leading-relaxed">{game.description}</p>
+        <span aria-hidden="true" className="text-amber-200 font-bold select-none">·</span>
+
+        <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
+          <Star className="w-4 h-4 text-emerald-500 shrink-0" aria-hidden="true" />
+          <span className="font-heading font-bold text-slate-800 tabular-nums whitespace-nowrap">
+            {wordsCompleted}
+          </span>
+          <span className="text-slate-500 font-medium truncate">
+            done
+          </span>
+        </div>
+      </div>
+
+      {/* Grouped Game Sections */}
+      <div id="games" className="scroll-mt-20 space-y-7 sm:space-y-10 mb-10 sm:mb-12">
+        {GAME_CATEGORIES.map((category) => {
+          const categoryGames = GAMES.filter(g => g.category === category.id && g.isAvailable);
+
+          return (
+            <section key={category.id} aria-labelledby={`cat-${category.id}`}>
+              <div className="mb-3 sm:mb-4 px-0.5">
+                <h2
+                  id={`cat-${category.id}`}
+                  className="text-lg sm:text-2xl font-heading font-bold text-slate-800 leading-tight"
+                >
+                  {category.title}
+                </h2>
+                <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
+                  {category.subtitle}
+                </p>
               </div>
 
-              <div>
-                {game.isAvailable ? (
+              <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-5">
+                {categoryGames.map((game) => (
                   <button
-                    onClick={() => {
-                      window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
-                      onSelectGame(game.id);
-                    }}
-                    className="w-full py-2.5 bg-amber-500 hover:bg-amber-600 text-white rounded-2xl font-heading font-bold shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer border-b-4 border-amber-700 active:scale-95 text-sm"
+                    key={game.id}
+                    type="button"
+                    onClick={() => handleLaunchGame(game.id)}
+                    className={`group text-left bg-white rounded-2xl sm:rounded-3xl overflow-hidden border ${game.borderClass} shadow-sm hover:shadow-md hover:-translate-y-0.5 active:scale-[0.98] transition-all duration-150 flex flex-col cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2`}
                   >
-                    <Play className="w-4 h-4 fill-white" />
-                    <span>Play Game</span>
+                    {/* Visual Band / Thumbnail Slot (uniform height across all cards) */}
+                    <div
+                      className={`h-24 sm:h-32 w-full ${game.bandClass} flex items-center justify-center relative overflow-hidden shrink-0`}
+                    >
+                      {game.thumbnailSrc ? (
+                        <>
+                          <span
+                            aria-hidden="true"
+                            className="text-5xl sm:text-6xl select-none"
+                          >
+                            {game.icon}
+                          </span>
+                          <img
+                            src={game.thumbnailSrc}
+                            alt={`${game.title} cover illustration`}
+                            referrerPolicy="no-referrer"
+                            className="absolute inset-0 w-full h-full object-cover transition-transform duration-200 group-hover:scale-105"
+                            onError={(e) => {
+                              e.currentTarget.style.display = 'none';
+                            }}
+                          />
+                        </>
+                      ) : (
+                        <>
+                          <div
+                            aria-hidden="true"
+                            className="absolute -right-4 -top-4 w-20 h-20 rounded-full bg-white/25 pointer-events-none"
+                          />
+                          <div
+                            aria-hidden="true"
+                            className="absolute -left-5 -bottom-5 w-16 h-16 rounded-full bg-white/20 pointer-events-none"
+                          />
+                          <span
+                            aria-hidden="true"
+                            className="text-5xl sm:text-6xl drop-shadow-sm select-none transition-transform duration-150 group-hover:scale-110"
+                          >
+                            {game.icon}
+                          </span>
+                        </>
+                      )}
+                    </div>
+
+                    {/* Card Details */}
+                    <div className="p-3 sm:p-4 flex-1 flex flex-col">
+                      <p className={`text-[11px] font-bold ${game.accentTextClass} leading-tight`}>
+                        <span>{game.age}</span>
+                        <span className="hidden sm:inline" aria-hidden="true"> · </span>
+                        <span className="hidden sm:inline">{game.badge}</span>
+                      </p>
+
+                      <h3 className="font-heading font-bold text-slate-800 text-sm sm:text-lg leading-snug mt-0.5">
+                        {game.title}
+                      </h3>
+
+                      <p className="hidden sm:block text-xs text-slate-600 leading-relaxed mt-1.5">
+                        {game.description}
+                      </p>
+
+                      <div
+                        className={`mt-auto pt-2 sm:pt-3 flex items-center gap-1 text-xs font-heading font-bold ${game.accentTextClass}`}
+                      >
+                        <span>Play</span>
+                        <ArrowRight
+                          className="w-3.5 h-3.5 transition-transform duration-150 group-hover:translate-x-0.5"
+                          aria-hidden="true"
+                        />
+                      </div>
+                    </div>
                   </button>
-                ) : (
-                  <div className="w-full py-2.5 bg-slate-100 text-slate-400 rounded-2xl font-heading font-bold flex items-center justify-center gap-2 border-2 border-slate-200 cursor-not-allowed text-sm">
-                    <Lock className="w-4 h-4" />
-                    <span>Coming Soon</span>
-                  </div>
-                )}
+                ))}
               </div>
-            </div>
-          ))}
-        </div>
+            </section>
+          );
+        })}
       </div>
 
-      {/* Upgraded 5-Pillar Modern Parents & Educators Guide */}
-      <div className="bg-white rounded-3xl p-6 md:p-10 shadow-md border-2 border-amber-200" id="parents">
-        <div className="max-w-4xl">
-          <div className="flex items-center gap-3 mb-2">
-            <span className="text-3xl">👨‍👩‍👧</span>
-            <h2 className="text-2xl md:text-3xl font-heading font-bold text-slate-800">
-              For Parents & Educators
-            </h2>
+      {/* Collapsible Parents & Educators Guide */}
+      <section
+        id="parents"
+        aria-labelledby="parents-heading"
+        className="scroll-mt-20 bg-white rounded-3xl p-5 sm:p-8 border border-amber-200 shadow-sm"
+      >
+        <h2
+          id="parents-heading"
+          className="text-xl sm:text-2xl font-heading font-bold text-slate-800"
+        >
+          For Parents &amp; Educators
+        </h2>
+
+        <p className="text-slate-600 text-sm leading-relaxed mt-1.5 max-w-2xl">
+          Designed for children ages 4–7 around positive encouragement, spoken audio cues, and zero failure pressure.
+        </p>
+
+        <p className="text-xs font-bold text-emerald-800 mt-3">
+          100% ad-free · Offline-ready · Natural speech · No penalties
+        </p>
+
+        <button
+          type="button"
+          onClick={() => setIsParentsExpanded(prev => !prev)}
+          aria-expanded={isParentsExpanded}
+          className="mt-4 min-h-[44px] px-4 bg-amber-50 hover:bg-amber-100 text-amber-900 rounded-2xl border border-amber-200 font-heading font-bold text-sm transition-colors cursor-pointer inline-flex items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+        >
+          <span>{isParentsExpanded ? 'Hide skill guide' : 'See skill guide by game'}</span>
+          <ChevronDown
+            className={`w-4 h-4 transition-transform duration-200 ${isParentsExpanded ? 'rotate-180' : ''}`}
+            aria-hidden="true"
+          />
+        </button>
+
+        {isParentsExpanded && (
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-5 mt-5 border-t border-amber-100">
+            {GAME_CATEGORIES.map((category) => {
+              const categoryGames = GAMES.filter(g => g.category === category.id);
+
+              return (
+                <div key={category.id}>
+                  <h3 className="font-heading font-bold text-slate-800 text-sm mb-3">
+                    {category.title}
+                  </h3>
+                  <ul className="space-y-3">
+                    {categoryGames.map((game) => (
+                      <li key={game.id} className="text-xs leading-relaxed text-slate-600">
+                        <span className="font-bold text-slate-800">{game.title}</span>
+                        <span className="text-slate-400"> · {game.age}</span>
+                        <p className="mt-0.5">{game.parentSummary}</p>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              );
+            })}
           </div>
-          <p className="text-slate-600 text-sm md:text-base mb-6 leading-relaxed">
-            TinyTots Arcade is a distraction-free, ad-free learning suite designed specifically for children aged 4–7. Every game is built around positive reinforcement, natural speech narration, and zero failure pressure.
-          </p>
-
-          {/* 5-Pillar Educational Breakdown Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
-            {/* Pillar 1: Letties */}
-            <div className="bg-amber-50 p-4 rounded-2xl border border-amber-200 flex flex-col justify-between">
-              <div>
-                <div className="flex items-center gap-2 mb-1.5">
-                  <span className="text-2xl">🧩</span>
-                  <h3 className="font-heading font-bold text-slate-800 text-sm">01. Phonics & Early Reading</h3>
-                </div>
-                <p className="text-xs text-slate-600 leading-relaxed mb-3">
-                  <strong>Letties</strong> breaks 3–5 letter words into phonetic chunks with natural teacher speech, helping children associate letters with phonemes.
-                </p>
-              </div>
-              <span className="text-[10px] font-bold text-amber-800 bg-amber-200/80 px-2 py-0.5 rounded-lg w-fit">
-                Word Mastery & Syllables
-              </span>
-            </div>
-
-            {/* Pillar 2: Bubble Pop */}
-            <div className="bg-cyan-50 p-4 rounded-2xl border border-cyan-200 flex flex-col justify-between">
-              <div>
-                <div className="flex items-center gap-2 mb-1.5">
-                  <span className="text-2xl">🫧</span>
-                  <h3 className="font-heading font-bold text-slate-800 text-sm">02. Motor Skills & Reflexes</h3>
-                </div>
-                <p className="text-xs text-slate-600 leading-relaxed mb-3">
-                  <strong>Bubble Pop</strong> trains visual tracking, finger dexterity, and rapid tap coordination across 5 progressive stages with sensory audio pops and rewards.
-                </p>
-              </div>
-              <span className="text-[10px] font-bold text-cyan-800 bg-cyan-200/80 px-2 py-0.5 rounded-lg w-fit">
-                Hand-Eye Coordination
-              </span>
-            </div>
-
-            {/* Pillar 3: Hungry Monster */}
-            <div className="bg-teal-50 p-4 rounded-2xl border border-teal-200 flex flex-col justify-between">
-              <div>
-                <div className="flex items-center gap-2 mb-1.5">
-                  <span className="text-2xl">👾</span>
-                  <h3 className="font-heading font-bold text-slate-800 text-sm">03. Number Sense & Math</h3>
-                </div>
-                <p className="text-xs text-slate-600 leading-relaxed mb-3">
-                  <strong>Feed the Hungry Monster</strong> makes counting, addition, and takeaway subtraction concrete through colorful interactive fruits and animated reactions.
-                </p>
-              </div>
-              <span className="text-[10px] font-bold text-teal-800 bg-teal-200/80 px-2 py-0.5 rounded-lg w-fit">
-                Early Counting & Math
-              </span>
-            </div>
-
-            {/* Pillar 4: Animal Memory */}
-            <div className="bg-purple-50 p-4 rounded-2xl border border-purple-200 flex flex-col justify-between">
-              <div>
-                <div className="flex items-center gap-2 mb-1.5">
-                  <span className="text-2xl">🦁</span>
-                  <h3 className="font-heading font-bold text-slate-800 text-sm">04. Visual Memory & Focus</h3>
-                </div>
-                <p className="text-xs text-slate-600 leading-relaxed mb-3">
-                  <strong>Animal Friends Memory</strong> strengthens spatial recall and concentration while introducing fascinating wildlife facts across Safari, Farm, Ocean, and Jungle.
-                </p>
-              </div>
-              <span className="text-[10px] font-bold text-purple-800 bg-purple-200/80 px-2 py-0.5 rounded-lg w-fit">
-                Working Memory & Science
-              </span>
-            </div>
-
-            {/* Pillar 5: Word Hunt */}
-            <div className="bg-emerald-50 p-4 rounded-2xl border border-emerald-200 flex flex-col justify-between">
-              <div>
-                <div className="flex items-center gap-2 mb-1.5">
-                  <span className="text-2xl">🔍</span>
-                  <h3 className="font-heading font-bold text-slate-800 text-sm">05. Vocabulary & Grid Scanning</h3>
-                </div>
-                <p className="text-xs text-slate-600 leading-relaxed mb-3">
-                  <strong>Animal Word Hunt</strong> introduces gentle grid-scanning mechanics, helping emerging readers recognize left-to-right letter sequences and animal vocabulary.
-                </p>
-              </div>
-              <span className="text-[10px] font-bold text-emerald-800 bg-emerald-200/80 px-2 py-0.5 rounded-lg w-fit">
-                Pattern Recognition
-              </span>
-            </div>
-
-            {/* Pillar 6: Shape & Pattern Train */}
-            <div className="bg-sky-50 p-4 rounded-2xl border border-sky-200 flex flex-col justify-between">
-              <div>
-                <div className="flex items-center gap-2 mb-1.5">
-                  <span className="text-2xl">🚂</span>
-                  <h3 className="font-heading font-bold text-slate-800 text-sm">06. Shapes, Colours & Logic</h3>
-                </div>
-                <p className="text-xs text-slate-600 leading-relaxed mb-3">
-                  <strong>Shape & Pattern Train</strong> teaches basic shapes, colour matching, and logical pattern sequencing by loading friendly cartoon train carriages.
-                </p>
-              </div>
-              <span className="text-[10px] font-bold text-sky-800 bg-sky-200/80 px-2 py-0.5 rounded-lg w-fit">
-                Sequencing & Geometry
-              </span>
-            </div>
-
-            {/* Pillar 7: Guess My Animal */}
-            <div className="bg-orange-50 p-4 rounded-2xl border border-orange-200 flex flex-col justify-between">
-              <div>
-                <div className="flex items-center gap-2 mb-1.5">
-                  <span className="text-2xl">🐾</span>
-                  <h3 className="font-heading font-bold text-slate-800 text-sm">07. Listening & Turn-Taking</h3>
-                </div>
-                <p className="text-xs text-slate-600 leading-relaxed mb-3">
-                  <strong>Guess My Animal</strong> brings parent and child together on one screen to share spoken clues, pass the device, and celebrate animal facts!
-                </p>
-              </div>
-              <span className="text-[10px] font-bold text-orange-800 bg-orange-200/80 px-2 py-0.5 rounded-lg w-fit">
-                Two-Player Family Play
-              </span>
-            </div>
-
-            {/* Pillar 8: Bunny Maze */}
-            <div className="bg-emerald-50 p-4 rounded-2xl border border-emerald-200 flex flex-col justify-between">
-              <div>
-                <div className="flex items-center gap-2 mb-1.5">
-                  <span className="text-2xl">🐰</span>
-                  <h3 className="font-heading font-bold text-slate-800 text-sm">08. Spatial Planning & Navigation</h3>
-                </div>
-                <p className="text-xs text-slate-600 leading-relaxed mb-3">
-                  <strong>Bunny Maze</strong> helps kids plan paths ahead across 8 garden mazes without timers or stress, building problem-solving confidence!
-                </p>
-              </div>
-              <span className="text-[10px] font-bold text-emerald-800 bg-emerald-200/80 px-2 py-0.5 rounded-lg w-fit">
-                Spatial Problem Solving
-              </span>
-            </div>
-
-            {/* Pillar 9: Storybook */}
-            <div className="bg-indigo-50 p-4 rounded-2xl border border-indigo-200 flex flex-col justify-between">
-              <div>
-                <div className="flex items-center gap-2 mb-1.5">
-                  <span className="text-2xl">📖</span>
-                  <h3 className="font-heading font-bold text-slate-800 text-sm">09. Read-Along & Visual Literacy</h3>
-                </div>
-                <p className="text-xs text-slate-600 leading-relaxed mb-3">
-                  <strong>Storybook</strong> brings stories alive with full-color illustrations, synchronized audio narration, and large reading text with auto-turning pages.
-                </p>
-              </div>
-              <span className="text-[10px] font-bold text-indigo-800 bg-indigo-200/80 px-2 py-0.5 rounded-lg w-fit">
-                Fluency & Listening
-              </span>
-            </div>
-          </div>
-
-          {/* Child-Safe Trust Badges */}
-          <div className="flex flex-wrap items-center gap-3 text-xs font-bold text-amber-900 bg-amber-100/70 p-4 rounded-2xl border border-amber-300">
-            <span className="flex items-center gap-1.5">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-              <span>100% Ad-Free Learning</span>
-            </span>
-            <span>·</span>
-            <span className="flex items-center gap-1.5">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-              <span>Offline-Ready (No Cloud Account)</span>
-            </span>
-            <span>·</span>
-            <span className="flex items-center gap-1.5">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-              <span>Natural Phonics Speech</span>
-            </span>
-            <span>·</span>
-            <span className="flex items-center gap-1.5">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-              <span>Positive Reinforcement (No Penalties)</span>
-            </span>
-          </div>
-        </div>
-      </div>
+        )}
+      </section>
     </div>
   );
 };

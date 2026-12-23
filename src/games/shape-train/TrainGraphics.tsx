@@ -332,7 +332,7 @@ export const TrainCarriage: React.FC<CarriageProps> = ({
       onDragOver={handleDragOver}
       onDrop={handleDrop}
       onClick={onClickCarriage}
-      className={`relative shrink-0 flex flex-col items-center justify-end select-none w-24 sm:w-28 md:w-34 h-24 sm:h-32 md:h-36 transition-transform ${
+      className={`relative shrink-0 flex flex-col items-center justify-end select-none w-24 sm:w-28 md:w-34 min-h-24 sm:min-h-32 md:min-h-36 transition-transform ${
         isShaking ? 'animate-bounce-gentle' : ''
       }`}
     >

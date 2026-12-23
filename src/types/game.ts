@@ -1,13 +1,27 @@
 export type GameId = 'letties' | 'word-quartiles' | 'animal-word-hunt' | 'hungry-monster' | 'letter-match' | 'number-train' | 'animal-memory' | 'bubble-pop' | 'shape-train' | 'guess-my-animal' | 'bunny-maze' | 'storybook';
 
+export type GameCategoryId = 'reading-stories' | 'math-logic' | 'play-discover';
+
+export interface GameCategory {
+  id: GameCategoryId;
+  title: string;
+  subtitle: string;
+}
+
 export interface GameDefinition {
   id: GameId;
   title: string;
   description: string;
+  parentSummary: string;
   age: string;
   icon: string;
   color: string;
+  bandClass: string;
+  borderClass: string;
+  accentTextClass: string;
   badge: string;
+  category: GameCategoryId;
+  thumbnailSrc?: string;
   isAvailable: boolean;
 }
 

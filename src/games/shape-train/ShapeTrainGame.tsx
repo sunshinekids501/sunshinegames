@@ -555,7 +555,7 @@ export const ShapeTrainGame: React.FC<ShapeTrainGameProps> = ({
             }`}
           >
             <span>🎨</span>
-            <span>Colour Patterns</span>
+            <span>Color Patterns</span>
           </button>
 
           <button
@@ -612,7 +612,7 @@ export const ShapeTrainGame: React.FC<ShapeTrainGameProps> = ({
       </div>
 
       {/* Main Train Arena Card */}
-      <div className="relative w-full rounded-3xl overflow-hidden shadow-xl border-4 border-emerald-200 bg-gradient-to-b from-sky-200 via-sky-100 to-emerald-100 p-3 sm:p-4 md:p-6 flex flex-col justify-between min-h-[480px] sm:min-h-[520px]">
+      <div className="relative w-full rounded-3xl overflow-hidden shadow-xl border-4 border-emerald-200 bg-gradient-to-b from-sky-200 via-sky-100 to-emerald-100 p-3 sm:p-4 md:p-6 flex flex-col justify-between gap-4 sm:gap-5 min-h-[480px] sm:min-h-[520px]">
         {/* Playful Background Hills & Sky Scenery */}
         <div className="absolute inset-0 pointer-events-none overflow-hidden">
           <div className="absolute top-4 right-10 text-5xl animate-bounce-gentle opacity-80">
@@ -680,7 +680,7 @@ export const ShapeTrainGame: React.FC<ShapeTrainGameProps> = ({
         </div>
 
         {/* The Animated Train Stage */}
-        <div className="relative z-10 my-auto py-4 overflow-x-auto overflow-y-visible no-scrollbar">
+        <div className="relative z-10 my-auto pt-8 pb-2 overflow-x-auto no-scrollbar">
           <div className={`mx-auto w-max px-3 flex items-end ${trainTransformClass}`}>
             {/* The Locomotive Engine (faces left, pulls carriages to its right) */}
             <LocomotiveEngine

@@ -59,6 +59,17 @@ export default function App() {
     });
   };
 
+  const navigateToSection = (sectionId: 'games' | 'parents') => {
+    if (activeGameId !== 'hub') {
+      setActiveGameId('hub');
+      window.setTimeout(() => {
+        document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth' });
+      }, 120);
+    } else {
+      document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
+
   return (
     <div className="min-h-screen bg-amber-50 text-slate-800 flex flex-col font-['Quicksand',sans-serif]">
       {/* Navbar */}
@@ -67,18 +78,12 @@ export default function App() {
         onToggleSound={toggleSound}
         onOpenStickers={() => setIsStickersModalOpen(true)}
         stickerCount={stats.earnedStickers.length}
-        onSelectLetties={() => setActiveGameId('letties')}
-        onSelectBubblePop={() => setActiveGameId('bubble-pop')}
-        onSelectShapeTrain={() => setActiveGameId('shape-train')}
-        onSelectMemory={() => setActiveGameId('animal-memory')}
-        onSelectGuessMyAnimal={() => setActiveGameId('guess-my-animal')}
-        onSelectBunnyMaze={() => setActiveGameId('bunny-maze')}
-        onSelectStorybook={() => setActiveGameId('storybook')}
         onSelectHub={() => setActiveGameId('hub')}
+        onNavigateSection={navigateToSection}
       />
 
       {/* Main Content View */}
-      <main className="flex-1 py-6">
+      <main className="flex-1 py-3 sm:py-6">
         {activeGameId === 'hub' && (
           <GameHub
             onSelectGame={(id) => setActiveGameId(id as GameId)}
@@ -174,161 +179,53 @@ export default function App() {
         )}
       </main>
 
-      {/* Modern Child-Safe Multi-Game Footer */}
-      <footer className="border-t border-amber-200 mt-auto bg-white/70 backdrop-blur-sm py-8 px-6 text-slate-600">
-        <div className="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
-          {/* Brand & Kid-Safe Tagline */}
-          <div className="flex flex-col sm:flex-row items-center gap-3 text-center sm:text-left">
-            <div className="flex items-center gap-2">
-              <span className="text-3xl">🧸</span>
-              <span className="font-heading font-bold text-lg text-amber-950">TinyTots Arcade</span>
+      {/* Hub-only streamlined footer so active games maximize mobile viewport space */}
+      {activeGameId === 'hub' && (
+        <footer className="border-t border-amber-200 mt-auto bg-white/70 backdrop-blur-sm py-6 px-4 sm:px-6 text-slate-600">
+          <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div className="flex items-center gap-2.5 text-center sm:text-left">
+              <span aria-hidden="true" className="text-2xl leading-none">🧸</span>
+              <div>
+                <span className="font-heading font-bold text-base text-amber-950 block leading-tight">
+                  TinyTots Arcade
+                </span>
+                <span className="text-xs text-slate-500">
+                  9 learning games & stories for ages 4–7
+                </span>
+              </div>
             </div>
-            <span className="hidden sm:inline text-slate-300">|</span>
-            <p className="text-xs text-slate-500 font-medium">
-              9 Delightful Learning Games & Stories for Kids Ages 4–7
-            </p>
+
+            <div className="flex items-center gap-5 text-xs font-bold text-slate-600">
+              <button
+                type="button"
+                onClick={() => navigateToSection('games')}
+                className="hover:text-amber-700 transition-colors cursor-pointer whitespace-nowrap min-h-[40px]"
+              >
+                Games
+              </button>
+              <button
+                type="button"
+                onClick={() => setIsStickersModalOpen(true)}
+                className="hover:text-amber-700 transition-colors cursor-pointer whitespace-nowrap min-h-[40px]"
+              >
+                Stickers
+              </button>
+              <button
+                type="button"
+                onClick={() => navigateToSection('parents')}
+                className="hover:text-amber-700 transition-colors cursor-pointer whitespace-nowrap min-h-[40px]"
+              >
+                For Parents
+              </button>
+            </div>
           </div>
 
-          {/* Quick Sitemap Links */}
-          <div className="flex flex-wrap items-center justify-center gap-3 md:gap-4 text-xs font-bold text-slate-600">
-            <button
-              onClick={() => {
-                window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
-                setActiveGameId('hub');
-              }}
-              className="hover:text-amber-700 transition-colors cursor-pointer"
-            >
-              Games Hub
-            </button>
-            <span>·</span>
-            <button
-              onClick={() => {
-                window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
-                setActiveGameId('letties');
-              }}
-              className="hover:text-amber-700 transition-colors cursor-pointer"
-            >
-              Letties
-            </button>
-            <span>·</span>
-            <button
-              onClick={() => {
-                window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
-                setActiveGameId('bubble-pop');
-              }}
-              className="hover:text-cyan-700 transition-colors cursor-pointer"
-            >
-              Bubble Pop
-            </button>
-            <span>·</span>
-            <button
-              onClick={() => {
-                window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
-                setActiveGameId('shape-train');
-              }}
-              className="hover:text-emerald-700 transition-colors cursor-pointer"
-            >
-              Shape Train
-            </button>
-            <span>·</span>
-            <button
-              onClick={() => {
-                window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
-                setActiveGameId('hungry-monster');
-              }}
-              className="hover:text-teal-700 transition-colors cursor-pointer"
-            >
-              Hungry Monster
-            </button>
-            <span>·</span>
-            <button
-              onClick={() => {
-                window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
-                setActiveGameId('animal-memory');
-              }}
-              className="hover:text-purple-700 transition-colors cursor-pointer"
-            >
-              Memory Match
-            </button>
-            <span>·</span>
-            <button
-              onClick={() => {
-                window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
-                setActiveGameId('animal-word-hunt');
-              }}
-              className="hover:text-emerald-700 transition-colors cursor-pointer"
-            >
-              Word Hunt
-            </button>
-            <span>·</span>
-            <button
-              onClick={() => {
-                window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
-                setActiveGameId('guess-my-animal');
-              }}
-              className="hover:text-orange-700 transition-colors cursor-pointer"
-            >
-              Guess My Animal
-            </button>
-            <span>·</span>
-            <button
-              onClick={() => {
-                window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
-                setActiveGameId('bunny-maze');
-              }}
-              className="hover:text-emerald-700 transition-colors cursor-pointer"
-            >
-              Bunny Maze
-            </button>
-            <span>·</span>
-            <button
-              onClick={() => {
-                window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
-                setActiveGameId('storybook');
-              }}
-              className="hover:text-indigo-700 transition-colors cursor-pointer"
-            >
-              Storybook
-            </button>
-            <span>·</span>
-            <button
-              onClick={() => setIsStickersModalOpen(true)}
-              className="hover:text-amber-700 transition-colors cursor-pointer"
-            >
-              Stickers
-            </button>
-            <span>·</span>
-            <button
-              onClick={() => {
-                if (activeGameId !== 'hub') {
-                  setActiveGameId('hub');
-                  setTimeout(() => {
-                    document.getElementById('parents')?.scrollIntoView({ behavior: 'smooth' });
-                  }, 150);
-                } else {
-                  document.getElementById('parents')?.scrollIntoView({ behavior: 'smooth' });
-                }
-              }}
-              className="hover:text-amber-700 transition-colors cursor-pointer"
-            >
-              Parents Guide
-            </button>
+          <div className="max-w-6xl mx-auto mt-4 pt-4 border-t border-amber-200/60 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-slate-500 text-center sm:text-left">
+            <p>100% ad-free · No tracking · Kid-safe learning</p>
+            <p>Progress saved locally on this device</p>
           </div>
-        </div>
-
-        {/* Safety & Copyright Row */}
-        <div className="max-w-6xl mx-auto mt-6 pt-5 border-t border-amber-200/60 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-slate-400 text-center sm:text-left">
-          <p>
-            Made with 💖 for curious little minds · 100% ad-free, no tracking, pure play & learning.
-          </p>
-          <div className="flex items-center gap-2">
-            <span className="bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded-full text-[10px] border border-emerald-300">
-              🛡️ Kid-Safe Verified
-            </span>
-            <span>All progress saved locally</span>
-          </div>
-        </div>
-      </footer>
+        </footer>
+      )}
 
       {/* Sticker Book Modal */}
       <RewardStickersModal
