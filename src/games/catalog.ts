@@ -169,6 +169,21 @@ export const GAMES: GameDefinition[] = [
     badge: '2-Player Guessing',
     category: 'play-discover',
     isAvailable: true
+  },
+  {
+    id: 'whats-missing',
+    title: "What's Missing?",
+    description: 'Take turns hiding a toy or animal, pass the device, and guess what vanished!',
+    parentSummary: 'Strengthens visual memory, turn-taking, and playful observation for two children on one device.',
+    age: 'Ages 4–6',
+    icon: '🙈',
+    color: 'bg-violet-400 hover:bg-violet-500 border-violet-600',
+    bandClass: 'bg-gradient-to-br from-violet-200 via-sky-200 to-amber-200',
+    borderClass: 'border-violet-200 hover:border-violet-400',
+    accentTextClass: 'text-violet-800',
+    badge: '2-Player Memory',
+    category: 'play-discover',
+    isAvailable: true
   }
 ];
 

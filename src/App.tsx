@@ -12,6 +12,7 @@ import { ShapeTrainGame } from './games/shape-train/ShapeTrainGame';
 import { GuessMyAnimalGame } from './games/guess-my-animal/GuessMyAnimalGame';
 import { BunnyMazeGame } from './games/bunny-maze/BunnyMazeGame';
 import { AnimalDetectiveGame } from './games/animal-detective/AnimalDetectiveGame';
+import { WhatsMissingGame } from './games/whats-missing/WhatsMissingGame';
 import { StorybookGame } from './games/storybook/StorybookGame';
 import { stopSpeech } from './utils/speech';
 import { recordGameProgress } from './utils/gameProgress';
@@ -185,6 +186,15 @@ export default function App() {
 
         {activeGameId === 'animal-detective' && (
           <AnimalDetectiveGame
+            stats={stats}
+            onUpdateStats={handleUpdateStats}
+            onToggleSound={toggleSound}
+            onBackToHub={() => setActiveGameId('hub')}
+          />
+        )}
+
+        {activeGameId === 'whats-missing' && (
+          <WhatsMissingGame
             stats={stats}
             onUpdateStats={handleUpdateStats}
             onToggleSound={toggleSound}

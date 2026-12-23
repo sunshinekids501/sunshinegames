@@ -210,6 +210,30 @@ export function getGameCardProgress(gameId: GameId): GameCardProgress {
       };
     }
 
+    case 'whats-missing': {
+      const goal = 5;
+      let rounds = count;
+      try {
+        const raw = localStorage.getItem('tinytots_whats_missing_rounds');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (typeof parsed === 'number' && parsed >= 0) {
+            rounds = parsed;
+          }
+        }
+      } catch {
+        // Ignore storage errors
+      }
+      const percent = Math.min(100, Math.round((rounds / goal) * 100));
+      return {
+        completed: rounds,
+        total: goal,
+        percent,
+        stars: toDisplayStars(rounds / goal),
+        label: rounds > 0 ? `${rounds} ${rounds === 1 ? 'round' : 'rounds'}` : '2-player'
+      };
+    }
+
     default:
       return {
         completed: 0,

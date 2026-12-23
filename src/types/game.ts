@@ -1,4 +1,4 @@
-export type GameId = 'letties' | 'word-quartiles' | 'animal-word-hunt' | 'hungry-monster' | 'letter-match' | 'number-train' | 'animal-memory' | 'bubble-pop' | 'shape-train' | 'guess-my-animal' | 'bunny-maze' | 'animal-detective' | 'storybook';
+export type GameId = 'letties' | 'word-quartiles' | 'animal-word-hunt' | 'hungry-monster' | 'letter-match' | 'number-train' | 'animal-memory' | 'bubble-pop' | 'shape-train' | 'guess-my-animal' | 'bunny-maze' | 'animal-detective' | 'whats-missing' | 'storybook';
 
 export type GameCategoryId = 'reading-stories' | 'math-logic' | 'play-discover';
 
