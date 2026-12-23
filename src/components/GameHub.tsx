@@ -19,7 +19,6 @@ export const GameHub: React.FC<GameHubProps> = ({
   stickerCount = 1
 }) => {
   const [isParentsExpanded, setIsParentsExpanded] = useState<boolean>(false);
-  const availableGames = GAMES.filter(g => g.isAvailable);
   const stickerLabel = stickerCount === 1 ? 'Sticker' : 'Stickers';
 
   const handleLaunchGame = (gameId: string) => {
@@ -57,7 +56,7 @@ export const GameHub: React.FC<GameHubProps> = ({
           </h1>
 
           <p className="text-amber-50 text-sm sm:text-base mt-1.5 mb-4 sm:mb-5 font-medium">
-            {availableGames.length} colorful learning games and read-along stories.
+            Colorful learning games and read-along stories.
           </p>
 
           <div className="flex flex-wrap items-center gap-3 sm:gap-4">

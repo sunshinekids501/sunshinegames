@@ -234,7 +234,7 @@ export default function App() {
                   TinyTots Arcade
                 </span>
                 <span className="text-xs text-slate-500">
-                  9 learning games & stories for ages 4–7
+                  Learning games &amp; stories for ages 4–7
                 </span>
               </div>
             </div>
