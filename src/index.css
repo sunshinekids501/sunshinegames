@@ -233,3 +233,26 @@
     animation: none;
   }
 }
+
+/* Build a Bridge gentle flowing river ripples (compositor-only) */
+@keyframes bridgeWaterFlow {
+  0%, 100% {
+    transform: translateY(-4px);
+    opacity: 0.45;
+  }
+  50% {
+    transform: translateY(5px);
+    opacity: 0.8;
+  }
+}
+
+.animate-bridge-ripple {
+  animation: bridgeWaterFlow 3.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-bridge-ripple {
+    animation: none;
+  }
+}
+

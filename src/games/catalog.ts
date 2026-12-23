@@ -126,6 +126,21 @@ export const GAMES: GameDefinition[] = [
     isAvailable: true
   },
   {
+    id: 'build-a-bridge',
+    title: 'Build a Bridge',
+    description: 'Drag logs, wooden planks, and stones across rivers so cute animals can cross safely.',
+    parentSummary: 'Develops spatial fitting, shape matching, and problem solving across 8 calm river-crossing puzzles.',
+    age: 'Ages 4–6',
+    icon: '🌉',
+    color: 'bg-sky-400 hover:bg-sky-500 border-sky-600',
+    bandClass: 'bg-gradient-to-br from-sky-200 via-cyan-200 to-emerald-200',
+    borderClass: 'border-sky-200 hover:border-sky-400',
+    accentTextClass: 'text-sky-800',
+    badge: 'Spatial Puzzles',
+    category: 'math-logic',
+    isAvailable: true
+  },
+  {
     id: 'bubble-pop',
     title: 'Bubble Pop',
     description: 'Tap floating rainbow bubbles across 5 playful stages with cheerful sound pops.',

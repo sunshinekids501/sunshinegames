@@ -137,6 +137,19 @@ export function getGameCardProgress(gameId: GameId): GameCardProgress {
       };
     }
 
+    case 'build-a-bridge': {
+      const total = 8;
+      const completed = Math.min(total, readCompletedArray('tinytots_build_bridge_completed'));
+      const percent = Math.min(100, Math.round((completed / total) * 100));
+      return {
+        completed,
+        total,
+        percent,
+        stars: toDisplayStars(completed / total),
+        label: `${completed}/${total} bridges`
+      };
+    }
+
     case 'animal-word-hunt': {
       const total = ANIMAL_LEVELS.length;
       const completed = Math.min(total, count);
