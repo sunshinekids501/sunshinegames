@@ -909,7 +909,7 @@ export const ShapeTrainGame: React.FC<ShapeTrainGameProps> = ({
 
       {/* Unlocked Sticker Award Toast */}
       {unlockedSticker && (
-        <div className="fixed bottom-6 right-6 z-50 bg-white rounded-3xl p-4 shadow-2xl border-4 border-amber-300 flex items-center gap-3 animate-bounce-gentle max-w-sm">
+        <div className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-3 right-3 sm:left-auto sm:right-6 z-50 bg-white rounded-3xl p-4 shadow-2xl border-4 border-amber-300 flex items-center gap-3 animate-bounce-gentle sm:max-w-sm">
           <span className="text-4xl">{unlockedSticker.emoji}</span>
           <div>
             <span className="text-[10px] font-bold text-amber-600 uppercase tracking-wider block">
@@ -924,7 +924,7 @@ export const ShapeTrainGame: React.FC<ShapeTrainGameProps> = ({
               setUnlockedSticker(null);
               onOpenStickers();
             }}
-            className="ml-auto px-3 py-1.5 bg-amber-500 hover:bg-amber-600 text-white rounded-xl text-xs font-bold font-heading cursor-pointer shadow"
+            className="ml-auto min-h-[44px] px-4 bg-amber-500 hover:bg-amber-600 text-white rounded-xl text-xs font-bold font-heading cursor-pointer shadow shrink-0"
           >
             View
           </button>

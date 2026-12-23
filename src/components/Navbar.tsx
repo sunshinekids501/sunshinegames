@@ -25,7 +25,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   };
 
   return (
-    <header className="h-14 sm:h-16 flex items-center justify-between gap-4 sm:gap-8 px-4 sm:px-6 bg-white/90 backdrop-blur-md border-b border-amber-200 sticky top-0 z-50">
+    <header className="min-h-14 sm:min-h-16 pt-[env(safe-area-inset-top)] pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] sm:px-6 flex items-center justify-between gap-4 sm:gap-8 bg-white/90 backdrop-blur-md border-b border-amber-200 sticky top-0 z-50">
       {/* Zone 1: Single-line Brand Wordmark */}
       <a
         href="/"

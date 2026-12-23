@@ -613,7 +613,7 @@ export const AnimalMemoryGame: React.FC<AnimalMemoryGameProps> = ({
                 key={lvl.level}
                 disabled={!isUnlocked}
                 onClick={() => setCurrentLevelNum(lvl.level)}
-                className={`px-3 py-1.5 rounded-xl font-heading font-bold text-xs whitespace-nowrap shrink-0 transition-all flex items-center gap-1 border-2 cursor-pointer ${
+                className={`min-h-[40px] px-3 py-2 rounded-xl font-heading font-bold text-xs whitespace-nowrap shrink-0 transition-all flex items-center gap-1 border-2 cursor-pointer ${
                   isCurrent
                     ? 'bg-amber-500 text-white border-amber-600 shadow-sm'
                     : isUnlocked
@@ -638,7 +638,7 @@ export const AnimalMemoryGame: React.FC<AnimalMemoryGameProps> = ({
 
           <button
             onClick={() => speakVoice(bannerMessage)}
-            className="p-1.5 bg-white/70 hover:bg-white text-amber-900 rounded-lg transition-all cursor-pointer shadow-sm shrink-0"
+            className="min-h-[40px] min-w-[40px] p-2 bg-white/70 hover:bg-white text-amber-900 rounded-xl transition-all cursor-pointer shadow-sm shrink-0 flex items-center justify-center"
             title="Hear instruction again"
             aria-label="Replay audio"
           >
@@ -699,10 +699,10 @@ export const AnimalMemoryGame: React.FC<AnimalMemoryGameProps> = ({
             <button
               onClick={handlePeekHint}
               disabled={isPeeking || isLocked || isLevelComplete}
-              className={`flex items-center gap-1 px-2.5 py-1 rounded-xl font-heading font-bold text-[11px] shadow-sm transition-all cursor-pointer border ${
+              className={`min-h-[40px] flex items-center gap-1.5 px-3 py-2 rounded-xl font-heading font-bold text-xs shadow-sm transition-all cursor-pointer border whitespace-nowrap ${
                 isPeeking
                   ? 'bg-orange-500 text-white animate-pulse border-orange-600'
-                  : 'bg-white text-amber-900 hover:bg-amber-50 border-amber-300 hover:scale-105'
+                  : 'bg-white text-amber-900 hover:bg-amber-50 border-amber-300'
               }`}
             >
               <Eye className="w-3.5 h-3.5 text-amber-700" />

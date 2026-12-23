@@ -83,7 +83,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-amber-50 text-slate-800 flex flex-col font-['Quicksand',sans-serif]">
+    <div className="min-h-dvh bg-amber-50 text-slate-800 flex flex-col font-['Quicksand',sans-serif]">
       {/* Hub-only Navbar so active games maximize mobile viewport space */}
       {activeGameId === 'hub' && (
         <Navbar
@@ -97,7 +97,13 @@ export default function App() {
       )}
 
       {/* Main Content View */}
-      <main className={activeGameId === 'hub' ? 'flex-1 py-3 sm:py-6' : 'flex-1 py-2 sm:py-4'}>
+      <main
+        className={
+          activeGameId === 'hub'
+            ? 'flex-1 py-3 sm:py-6 px-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]'
+            : 'flex-1 pt-[max(0.5rem,env(safe-area-inset-top))] pb-[max(0.5rem,env(safe-area-inset-bottom))] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] sm:pt-4'
+        }
+      >
         {activeGameId === 'hub' && (
           <GameHub
             onSelectGame={(id) => setActiveGameId(id as GameId)}
@@ -225,7 +231,7 @@ export default function App() {
 
       {/* Hub-only streamlined footer so active games maximize mobile viewport space */}
       {activeGameId === 'hub' && (
-        <footer className="border-t border-amber-200 mt-auto bg-white/70 backdrop-blur-sm py-6 px-4 sm:px-6 text-slate-600">
+        <footer className="border-t border-amber-200 mt-auto bg-white/70 backdrop-blur-sm pt-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] sm:px-6 text-slate-600">
           <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
             <div className="flex items-center gap-2.5 text-center sm:text-left">
               <span aria-hidden="true" className="text-2xl leading-none">🧸</span>

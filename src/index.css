@@ -1,11 +1,26 @@
 @import "tailwindcss";
 
 @layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    overflow-x: clip;
+  }
   body {
     font-family: 'Quicksand', sans-serif;
+    -webkit-tap-highlight-color: transparent;
+    overflow-x: clip;
   }
   h1, h2, h3, h4, .font-heading {
     font-family: 'Fredoka', cursive, sans-serif;
+  }
+  button,
+  [role="button"] {
+    touch-action: manipulation;
+  }
+  input,
+  textarea,
+  select {
+    font-size: max(16px, 1rem);
   }
 }
 

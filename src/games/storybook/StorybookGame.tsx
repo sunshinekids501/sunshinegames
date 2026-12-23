@@ -323,7 +323,7 @@ export const StorybookGame: React.FC<StorybookGameProps> = ({
       >
         <div className={isFullscreen ? 'flex-1 min-h-0 flex flex-col gap-3' : 'flex flex-col gap-4'}>
           {/* Top 60%: Story Image Stage */}
-          <div className={isFullscreen ? 'w-full flex-1 min-h-[210px] sm:min-h-[260px]' : 'w-full h-[46vh] min-h-[300px] max-h-[500px]'}>
+          <div className={isFullscreen ? 'w-full flex-1 min-h-[210px] sm:min-h-[260px]' : 'w-full h-[46dvh] min-h-[260px] max-h-[500px]'}>
             <StoryImageStage
               scene={currentScene}
               onPrevScene={handlePrevScene}

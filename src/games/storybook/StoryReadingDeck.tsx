@@ -162,7 +162,7 @@ export const StoryReadingDeck: React.FC<StoryReadingDeckProps> = ({
               <button
                 key={idx}
                 onClick={() => onSeekToScene(idx)}
-                className={`flex-1 py-1 text-center rounded-lg text-xs font-heading font-bold transition-all cursor-pointer ${
+                className={`flex-1 min-h-[40px] py-2 text-center rounded-xl text-xs font-heading font-bold transition-all cursor-pointer ${
                   isCurrent
                     ? 'bg-amber-500 text-white shadow-sm scale-105'
                     : 'bg-amber-100/60 text-amber-900 hover:bg-amber-200/80'
@@ -180,8 +180,9 @@ export const StoryReadingDeck: React.FC<StoryReadingDeckProps> = ({
         <div className="flex items-center gap-2">
           <button
             onClick={onPrevChunk}
-            className="px-3.5 py-2.5 bg-white hover:bg-amber-50 text-slate-700 rounded-2xl border-2 border-amber-200 shadow-sm transition-all hover:scale-105 active:scale-95 flex items-center gap-1.5 text-xs font-heading font-bold cursor-pointer"
+            className="min-h-[44px] min-w-[44px] px-3.5 py-2.5 bg-white hover:bg-amber-50 text-slate-700 rounded-2xl border-2 border-amber-200 shadow-sm transition-all active:scale-95 flex items-center justify-center gap-1.5 text-xs font-heading font-bold cursor-pointer"
             title="Previous Sentence"
+            aria-label="Previous Sentence"
           >
             <ChevronLeft className="w-4 h-4" />
             <span className="hidden sm:inline">Prev Words</span>
@@ -189,8 +190,9 @@ export const StoryReadingDeck: React.FC<StoryReadingDeckProps> = ({
 
           <button
             onClick={onRewind5s}
-            className="p-2.5 bg-white hover:bg-amber-50 text-slate-700 rounded-2xl border-2 border-amber-200 shadow-sm transition-all hover:scale-105 active:scale-95 cursor-pointer"
+            className="min-h-[44px] min-w-[44px] p-2.5 bg-white hover:bg-amber-50 text-slate-700 rounded-2xl border-2 border-amber-200 shadow-sm transition-all active:scale-95 cursor-pointer flex items-center justify-center"
             title="Rewind 5 Seconds"
+            aria-label="Rewind 5 Seconds"
           >
             <RotateCcw className="w-4 h-4 text-amber-700" />
           </button>
@@ -199,7 +201,7 @@ export const StoryReadingDeck: React.FC<StoryReadingDeckProps> = ({
         <div className="flex items-center justify-center">
           <button
             onClick={onTogglePlay}
-            className={`px-8 py-3.5 rounded-2xl font-heading font-bold text-lg shadow-lg transition-transform hover:scale-105 active:scale-95 flex items-center gap-3 cursor-pointer border-b-4 ${
+            className={`min-h-[48px] px-6 sm:px-8 py-3 rounded-2xl font-heading font-bold text-base sm:text-lg shadow-lg transition-transform active:scale-95 flex items-center gap-2.5 sm:gap-3 cursor-pointer border-b-4 whitespace-nowrap ${
               isPlaying
                 ? 'bg-rose-500 hover:bg-rose-600 text-white border-rose-700'
                 : 'bg-amber-500 hover:bg-amber-600 text-white border-amber-700'
@@ -207,12 +209,12 @@ export const StoryReadingDeck: React.FC<StoryReadingDeckProps> = ({
           >
             {isPlaying ? (
               <>
-                <Pause className="w-6 h-6 fill-white" />
+                <Pause className="w-5 h-5 sm:w-6 sm:h-6 fill-white" />
                 <span>Pause Story</span>
               </>
             ) : (
               <>
-                <Play className="w-6 h-6 fill-white translate-x-0.5" />
+                <Play className="w-5 h-5 sm:w-6 sm:h-6 fill-white translate-x-0.5" />
                 <span>Play Story</span>
               </>
             )}
@@ -222,8 +224,9 @@ export const StoryReadingDeck: React.FC<StoryReadingDeckProps> = ({
         <div className="flex items-center gap-2">
           <button
             onClick={onToggleSound}
-            className="p-2.5 bg-white hover:bg-amber-50 text-slate-700 rounded-2xl border-2 border-amber-200 shadow-sm transition-all hover:scale-105 active:scale-95 cursor-pointer"
+            className="min-h-[44px] min-w-[44px] p-2.5 bg-white hover:bg-amber-50 text-slate-700 rounded-2xl border-2 border-amber-200 shadow-sm transition-all active:scale-95 cursor-pointer flex items-center justify-center"
             title={soundEnabled ? 'Mute' : 'Unmute'}
+            aria-label={soundEnabled ? 'Mute' : 'Unmute'}
           >
             {soundEnabled ? (
               <Volume2 className="w-4 h-4 text-emerald-600" />
@@ -234,8 +237,9 @@ export const StoryReadingDeck: React.FC<StoryReadingDeckProps> = ({
 
           <button
             onClick={onNextChunk}
-            className="px-3.5 py-2.5 bg-amber-400 hover:bg-amber-500 text-amber-950 rounded-2xl border-b-2 border-amber-600 shadow-sm transition-all hover:scale-105 active:scale-95 flex items-center gap-1.5 text-xs font-heading font-bold cursor-pointer"
+            className="min-h-[44px] min-w-[44px] px-3.5 py-2.5 bg-amber-400 hover:bg-amber-500 text-amber-950 rounded-2xl border-b-2 border-amber-600 shadow-sm transition-all active:scale-95 flex items-center justify-center gap-1.5 text-xs font-heading font-bold cursor-pointer"
             title="Next Sentence"
+            aria-label="Next Sentence"
           >
             <span className="hidden sm:inline">Next Words</span>
             <ChevronRight className="w-4 h-4" />
