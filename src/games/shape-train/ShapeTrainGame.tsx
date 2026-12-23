@@ -26,6 +26,7 @@ import {
   Trophy,
   Play
 } from 'lucide-react';
+import { GameFullscreenContainer, FullscreenButton } from '../../components/GameFullscreenContainer';
 
 interface ShapeTrainGameProps {
   stats: UserStats;
@@ -86,6 +87,7 @@ export const ShapeTrainGame: React.FC<ShapeTrainGameProps> = ({
 
   // Music toggle
   const [isMusicEnabled, setIsMusicEnabled] = useState<boolean>(true);
+  const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
 
   // Feedback prompt & banner
   const [feedbackText, setFeedbackText] = useState<string>('Load the right shape onto the train!');
@@ -532,6 +534,8 @@ export const ShapeTrainGame: React.FC<ShapeTrainGameProps> = ({
           >
             <RotateCcw className="w-5 h-5" />
           </button>
+
+          <FullscreenButton onClick={() => setIsFullscreen(true)} />
         </div>
       </div>
 
@@ -617,7 +621,22 @@ export const ShapeTrainGame: React.FC<ShapeTrainGameProps> = ({
       </div>
 
       {/* Main Train Arena Card */}
-      <div className="relative w-full rounded-3xl overflow-hidden shadow-xl border-4 border-emerald-200 bg-gradient-to-b from-sky-200 via-sky-100 to-emerald-100 p-3 sm:p-4 md:p-6 flex flex-col justify-between gap-4 sm:gap-5 min-h-[480px] sm:min-h-[520px]">
+      <GameFullscreenContainer
+        isFullscreen={isFullscreen}
+        onExitFullscreen={() => setIsFullscreen(false)}
+        soundEnabled={stats.soundEnabled}
+        onToggleSound={onToggleSound}
+        statusText={`${stats.score} pts · Trains ${trainsCompletedCount}`}
+        backgroundClass="bg-sky-100"
+        overlayBar={false}
+      >
+        <div
+          className={`relative w-full shadow-xl border-emerald-200 bg-gradient-to-b from-sky-200 via-sky-100 to-emerald-100 flex flex-col justify-between gap-4 sm:gap-5 ${
+            isFullscreen
+              ? 'flex-1 min-h-0 rounded-2xl border-2 p-2.5 sm:p-4 overflow-y-auto overflow-x-hidden'
+              : 'rounded-3xl overflow-hidden border-4 p-3 sm:p-4 md:p-6 min-h-[480px] sm:min-h-[520px]'
+          }`}
+        >
         {/* Playful Background Hills & Sky Scenery */}
         <div className="absolute inset-0 pointer-events-none overflow-hidden">
           <div className="absolute top-4 right-10 text-5xl animate-bounce-gentle opacity-80">
@@ -866,7 +885,8 @@ export const ShapeTrainGame: React.FC<ShapeTrainGameProps> = ({
             </div>
           </div>
         )}
-      </div>
+        </div>
+      </GameFullscreenContainer>
 
       {/* Floating Ghost Shape while Dragging (Touch & Mouse) */}
       {dragState && (

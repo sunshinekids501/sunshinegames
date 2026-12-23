@@ -19,6 +19,7 @@ import { speak, stopSpeech } from '../../utils/speech';
 import { GridPosition, MAZE_LEVELS, MazeLevel } from './mazeLevels';
 import { bunnyAudio } from './bunnyAudio';
 import { BunnyCharacterSvg, CarrotGoalSvg } from './bunnyGraphics';
+import { GameFullscreenContainer, FullscreenButton } from '../../components/GameFullscreenContainer';
 
 interface BunnyMazeGameProps {
   stats: UserStats;
@@ -54,6 +55,7 @@ export const BunnyMazeGame: React.FC<BunnyMazeGameProps> = ({
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
   }, []);
 
+  const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
   const [completedLevels, setCompletedLevels] = useState<number[]>(loadCompletedLevels);
   const [currentLevelIndex, setCurrentLevelIndex] = useState<number>(() => {
     const completed = loadCompletedLevels();
@@ -345,6 +347,8 @@ export const BunnyMazeGame: React.FC<BunnyMazeGameProps> = ({
             <RotateCcw className="w-4 h-4" />
             <span className="hidden sm:inline">Restart</span>
           </button>
+
+          <FullscreenButton onClick={() => setIsFullscreen(true)} />
         </div>
       </div>
 
@@ -391,9 +395,28 @@ export const BunnyMazeGame: React.FC<BunnyMazeGameProps> = ({
       </div>
 
       {/* Main Play Stage: Maze Focus + Large Directional Controls */}
-      <div className="bg-white rounded-3xl p-4 sm:p-6 shadow-lg border-4 border-emerald-200 flex flex-col lg:flex-row items-center justify-center gap-6 lg:gap-8 relative overflow-hidden">
-        {/* Maze Board Container */}
-        <div className="w-full max-w-[420px] aspect-square bg-emerald-800 p-2.5 sm:p-3 rounded-3xl shadow-inner border-4 border-emerald-700 relative select-none">
+      <GameFullscreenContainer
+        isFullscreen={isFullscreen}
+        onExitFullscreen={() => setIsFullscreen(false)}
+        soundEnabled={stats.soundEnabled}
+        onToggleSound={onToggleSound}
+        statusText={`Level ${currentLevel.id}/${MAZE_LEVELS.length}`}
+        backgroundClass="bg-emerald-50"
+        overlayBar={false}
+      >
+        <div
+          className={`bg-white shadow-lg border-emerald-200 flex flex-col lg:flex-row items-center justify-center relative ${
+            isFullscreen
+              ? 'flex-1 min-h-0 rounded-2xl border-2 p-3 sm:p-5 gap-3 sm:gap-6 overflow-y-auto'
+              : 'rounded-3xl p-4 sm:p-6 border-4 gap-6 lg:gap-8 overflow-hidden'
+          }`}
+        >
+          {/* Maze Board Container */}
+          <div
+            className={`w-full aspect-square bg-emerald-800 p-2 sm:p-3 rounded-3xl shadow-inner border-4 border-emerald-700 relative select-none ${
+              isFullscreen ? 'max-w-[min(360px,46dvh)] lg:max-w-[min(460px,78dvh)]' : 'max-w-[420px]'
+            }`}
+          >
           {/* Tile Grid */}
           <div
             className="w-full h-full grid gap-1 relative"
@@ -472,14 +495,14 @@ export const BunnyMazeGame: React.FC<BunnyMazeGameProps> = ({
             Tap arrows or use keyboard!
           </p>
 
-          <div className="grid grid-cols-3 gap-2.5 sm:gap-3 bg-amber-50/90 p-4 rounded-3xl border-2 border-amber-200 shadow-sm">
+          <div className={`grid grid-cols-3 bg-amber-50/90 rounded-3xl border-2 border-amber-200 shadow-sm ${isFullscreen ? 'gap-2 p-3' : 'gap-2.5 sm:gap-3 p-4'}`}>
             {/* Top Row: Up */}
             <div />
             <button
               type="button"
               onClick={() => attemptMove('up')}
               disabled={isLevelComplete}
-              className="w-16 h-16 sm:w-18 sm:h-18 bg-amber-400 hover:bg-amber-500 active:translate-y-0.5 text-amber-950 rounded-2xl shadow-md border-b-4 border-amber-600 flex items-center justify-center transition-all cursor-pointer disabled:opacity-50"
+              className={`${isFullscreen ? 'w-14 h-14 sm:w-16 sm:h-16' : 'w-16 h-16 sm:w-18 sm:h-18'} bg-amber-400 hover:bg-amber-500 active:translate-y-0.5 text-amber-950 rounded-2xl shadow-md border-b-4 border-amber-600 flex items-center justify-center transition-all cursor-pointer disabled:opacity-50`}
               aria-label="Move Up"
             >
               <ArrowUp className="w-8 h-8 stroke-[3]" />
@@ -491,13 +514,13 @@ export const BunnyMazeGame: React.FC<BunnyMazeGameProps> = ({
               type="button"
               onClick={() => attemptMove('left')}
               disabled={isLevelComplete}
-              className="w-16 h-16 sm:w-18 sm:h-18 bg-sky-400 hover:bg-sky-500 active:translate-y-0.5 text-white rounded-2xl shadow-md border-b-4 border-sky-600 flex items-center justify-center transition-all cursor-pointer disabled:opacity-50"
+              className={`${isFullscreen ? 'w-14 h-14 sm:w-16 sm:h-16' : 'w-16 h-16 sm:w-18 sm:h-18'} bg-sky-400 hover:bg-sky-500 active:translate-y-0.5 text-white rounded-2xl shadow-md border-b-4 border-sky-600 flex items-center justify-center transition-all cursor-pointer disabled:opacity-50`}
               aria-label="Move Left"
             >
               <ArrowLeft className="w-8 h-8 stroke-[3]" />
             </button>
 
-            <div className="w-16 h-16 sm:w-18 sm:h-18 bg-white rounded-2xl border-2 border-amber-200 flex items-center justify-center text-2xl select-none">
+            <div className={`${isFullscreen ? 'w-14 h-14 sm:w-16 sm:h-16' : 'w-16 h-16 sm:w-18 sm:h-18'} bg-white rounded-2xl border-2 border-amber-200 flex items-center justify-center text-2xl select-none`}>
               🥕
             </div>
 
@@ -505,7 +528,7 @@ export const BunnyMazeGame: React.FC<BunnyMazeGameProps> = ({
               type="button"
               onClick={() => attemptMove('right')}
               disabled={isLevelComplete}
-              className="w-16 h-16 sm:w-18 sm:h-18 bg-emerald-400 hover:bg-emerald-500 active:translate-y-0.5 text-white rounded-2xl shadow-md border-b-4 border-emerald-600 flex items-center justify-center transition-all cursor-pointer disabled:opacity-50"
+              className={`${isFullscreen ? 'w-14 h-14 sm:w-16 sm:h-16' : 'w-16 h-16 sm:w-18 sm:h-18'} bg-emerald-400 hover:bg-emerald-500 active:translate-y-0.5 text-white rounded-2xl shadow-md border-b-4 border-emerald-600 flex items-center justify-center transition-all cursor-pointer disabled:opacity-50`}
               aria-label="Move Right"
             >
               <ArrowRight className="w-8 h-8 stroke-[3]" />
@@ -517,7 +540,7 @@ export const BunnyMazeGame: React.FC<BunnyMazeGameProps> = ({
               type="button"
               onClick={() => attemptMove('down')}
               disabled={isLevelComplete}
-              className="w-16 h-16 sm:w-18 sm:h-18 bg-orange-400 hover:bg-orange-500 active:translate-y-0.5 text-white rounded-2xl shadow-md border-b-4 border-orange-600 flex items-center justify-center transition-all cursor-pointer disabled:opacity-50"
+              className={`${isFullscreen ? 'w-14 h-14 sm:w-16 sm:h-16' : 'w-16 h-16 sm:w-18 sm:h-18'} bg-orange-400 hover:bg-orange-500 active:translate-y-0.5 text-white rounded-2xl shadow-md border-b-4 border-orange-600 flex items-center justify-center transition-all cursor-pointer disabled:opacity-50`}
               aria-label="Move Down"
             >
               <ArrowDown className="w-8 h-8 stroke-[3]" />
@@ -583,7 +606,8 @@ export const BunnyMazeGame: React.FC<BunnyMazeGameProps> = ({
             </div>
           </div>
         )}
-      </div>
+        </div>
+      </GameFullscreenContainer>
     </div>
   );
 };

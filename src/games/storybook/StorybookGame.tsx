@@ -11,6 +11,7 @@ import { StoryImageStage } from './StoryImageStage';
 import { StoryReadingDeck } from './StoryReadingDeck';
 import { speak, stopSpeech } from '../../utils/speech';
 import { ArrowLeft, Star, RotateCcw } from 'lucide-react';
+import { GameFullscreenContainer, FullscreenButton } from '../../components/GameFullscreenContainer';
 
 interface StorybookGameProps {
   stats: UserStats;
@@ -41,6 +42,7 @@ export const StorybookGame: React.FC<StorybookGameProps> = ({
   const [autoTurn, setAutoTurn] = useState<boolean>(true);
   const [largeFont, setLargeFont] = useState<boolean>(false);
   const [isCompleted, setIsCompleted] = useState<boolean>(false);
+  const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
 
   const [audioSourceIdx, setAudioSourceIdx] = useState<number>(0);
   const [audioAvailable, setAudioAvailable] = useState<boolean>(true);
@@ -294,57 +296,71 @@ export const StorybookGame: React.FC<StorybookGameProps> = ({
           </h1>
         </div>
 
-        <button
-          type="button"
-          onClick={onOpenStickers}
-          aria-label={`Open Stickers (${stats.earnedStickers.length})`}
-          className="min-h-[44px] flex items-center gap-1.5 px-3 bg-yellow-100 hover:bg-yellow-200 text-amber-900 rounded-xl text-xs sm:text-sm font-heading font-bold transition-colors cursor-pointer border border-yellow-300 shrink-0 whitespace-nowrap"
-        >
-          <Star className="w-4 h-4 fill-amber-500 text-amber-500" />
-          <span className="tabular-nums">{stats.earnedStickers.length}</span>
-        </button>
+        <div className="flex items-center gap-1.5 shrink-0">
+          <button
+            type="button"
+            onClick={onOpenStickers}
+            aria-label={`Open Stickers (${stats.earnedStickers.length})`}
+            className="min-h-[44px] flex items-center gap-1.5 px-3 bg-yellow-100 hover:bg-yellow-200 text-amber-900 rounded-xl text-xs sm:text-sm font-heading font-bold transition-colors cursor-pointer border border-yellow-300 shrink-0 whitespace-nowrap"
+          >
+            <Star className="w-4 h-4 fill-amber-500 text-amber-500" />
+            <span className="tabular-nums">{stats.earnedStickers.length}</span>
+          </button>
+
+          <FullscreenButton onClick={() => setIsFullscreen(true)} />
+        </div>
       </div>
 
       {/* Main 60% / 40% Split Presentation Container */}
-      <div className="flex flex-col gap-4">
-        {/* Top 60%: Story Image Stage */}
-        <div className="w-full h-[46vh] min-h-[300px] max-h-[500px]">
-          <StoryImageStage
-            scene={currentScene}
-            onPrevScene={handlePrevScene}
-            onNextScene={handleNextScene}
-            hasPrev={currentSceneIndex > 0}
-            hasNext={currentSceneIndex < dynamicScenes.length - 1}
-            totalPages={dynamicScenes.length}
-          />
-        </div>
+      <GameFullscreenContainer
+        isFullscreen={isFullscreen}
+        onExitFullscreen={() => setIsFullscreen(false)}
+        soundEnabled={stats.soundEnabled}
+        onToggleSound={onToggleSound}
+        statusText={`Page ${currentSceneIndex + 1}/${dynamicScenes.length}`}
+        backgroundClass="bg-amber-50"
+        overlayBar={false}
+      >
+        <div className={isFullscreen ? 'flex-1 min-h-0 flex flex-col gap-3' : 'flex flex-col gap-4'}>
+          {/* Top 60%: Story Image Stage */}
+          <div className={isFullscreen ? 'w-full flex-1 min-h-[210px] sm:min-h-[260px]' : 'w-full h-[46vh] min-h-[300px] max-h-[500px]'}>
+            <StoryImageStage
+              scene={currentScene}
+              onPrevScene={handlePrevScene}
+              onNextScene={handleNextScene}
+              hasPrev={currentSceneIndex > 0}
+              hasNext={currentSceneIndex < dynamicScenes.length - 1}
+              totalPages={dynamicScenes.length}
+            />
+          </div>
 
-        {/* Bottom 40%: Story Reading & Audio Deck */}
-        <div className="w-full">
-          <StoryReadingDeck
-            scenes={dynamicScenes}
-            currentScene={currentScene}
-            activeChunkIndex={activeChunkIndex}
-            isPlaying={isPlaying}
-            onTogglePlay={togglePlay}
-            onSeekToScene={handleSeekToScene}
-            onSeekToTime={seekToTime}
-            onPrevChunk={handlePrevChunk}
-            onNextChunk={handleNextChunk}
-            onRewind5s={handleRewind5s}
-            autoTurn={autoTurn}
-            onToggleAutoTurn={() => setAutoTurn((prev) => !prev)}
-            largeFont={largeFont}
-            onToggleFontSize={() => setLargeFont((prev) => !prev)}
-            currentTime={currentTime}
-            totalDuration={totalDuration}
-            totalScenes={dynamicScenes.length}
-            currentSceneIndex={currentSceneIndex}
-            soundEnabled={stats.soundEnabled}
-            onToggleSound={onToggleSound}
-          />
+          {/* Bottom 40%: Story Reading & Audio Deck */}
+          <div className={isFullscreen ? 'w-full shrink-0' : 'w-full'}>
+            <StoryReadingDeck
+              scenes={dynamicScenes}
+              currentScene={currentScene}
+              activeChunkIndex={activeChunkIndex}
+              isPlaying={isPlaying}
+              onTogglePlay={togglePlay}
+              onSeekToScene={handleSeekToScene}
+              onSeekToTime={seekToTime}
+              onPrevChunk={handlePrevChunk}
+              onNextChunk={handleNextChunk}
+              onRewind5s={handleRewind5s}
+              autoTurn={autoTurn}
+              onToggleAutoTurn={() => setAutoTurn((prev) => !prev)}
+              largeFont={largeFont}
+              onToggleFontSize={() => setLargeFont((prev) => !prev)}
+              currentTime={currentTime}
+              totalDuration={totalDuration}
+              totalScenes={dynamicScenes.length}
+              currentSceneIndex={currentSceneIndex}
+              soundEnabled={stats.soundEnabled}
+              onToggleSound={onToggleSound}
+            />
+          </div>
         </div>
-      </div>
+      </GameFullscreenContainer>
 
       {/* Story Completion Celebration Banner */}
       {isCompleted && (

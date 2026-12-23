@@ -18,6 +18,7 @@ import {
 import { bubbleAudio } from './bubbleAudio';
 import { REWARD_STICKERS } from '../letties/wordData';
 import { speak, stopSpeech } from '../../utils/speech';
+import { GameFullscreenContainer, FullscreenButton } from '../../components/GameFullscreenContainer';
 import confetti from 'canvas-confetti';
 import {
   ArrowLeft,
@@ -78,16 +79,21 @@ export const BubblePopGame: React.FC<BubblePopGameProps> = ({
   // Arena layout & dimensions for accurate floating calculation
   const arenaRef = useRef<HTMLDivElement | null>(null);
   const [arenaHeight, setArenaHeight] = useState<number>(650);
+  const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
 
   // Tracking popped IDs to completely eliminate double taps
   const poppedIdsRef = useRef<Set<string>>(new Set());
   const soundEnabledRef = useRef<boolean>(stats.soundEnabled);
   soundEnabledRef.current = stats.soundEnabled;
+  const sessionScoreRef = useRef<number>(0);
+  const currentStageNumRef = useRef<number>(1);
+  const statsRef = useRef<UserStats>(stats);
+  statsRef.current = stats;
 
   const currentStage: StageConfig =
     BUBBLE_STAGES.find(s => s.stage === currentStageNum) || BUBBLE_STAGES[0];
 
-  // Measure arena height on resize
+  // Measure arena height on resize and fullscreen toggle
   useEffect(() => {
     const updateSize = () => {
       if (arenaRef.current) {
@@ -96,9 +102,13 @@ export const BubblePopGame: React.FC<BubblePopGameProps> = ({
       }
     };
     updateSize();
+    const timer = window.setTimeout(updateSize, 80);
     window.addEventListener('resize', updateSize);
-    return () => window.removeEventListener('resize', updateSize);
-  }, []);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener('resize', updateSize);
+    };
+  }, [isFullscreen]);
 
   // Background music management
   useEffect(() => {
@@ -355,85 +365,83 @@ export const BubblePopGame: React.FC<BubblePopGameProps> = ({
       setBubbles(prev => prev.filter(b => b.id !== bubble.id));
     }, 220);
 
-    // Update session score and stats
-    setSessionScore(prevScore => {
-      const nextScore = prevScore + bubble.points;
+    // Session completion celebration
+    const nextScore = sessionScoreRef.current + bubble.points;
+    sessionScoreRef.current = nextScore;
+    setSessionScore(nextScore);
 
-      // Update app stats
-      onUpdateStats({
-        score: stats.score + bubble.points
-      });
+    // Update app stats outside of any state updater
+    onUpdateStats({
+      score: statsRef.current.score + bubble.points
+    });
 
-      // Check stage progression
-      const target = currentStage.targetScore;
-      if (nextScore >= target) {
-        if (currentStageNum < 5) {
-          // Advance to next stage!
-          const nextStageNum = currentStageNum + 1;
-          const nextStageDef = BUBBLE_STAGES.find(s => s.stage === nextStageNum) || BUBBLE_STAGES[0];
-          setCurrentStageNum(nextStageNum);
+    // Check stage progression
+    const activeStageNum = currentStageNumRef.current;
+    const activeStage = BUBBLE_STAGES.find(s => s.stage === activeStageNum) || BUBBLE_STAGES[0];
+    if (nextScore >= activeStage.targetScore) {
+      if (activeStageNum < 5) {
+        // Advance to next stage!
+        const nextStageNum = activeStageNum + 1;
+        const nextStageDef = BUBBLE_STAGES.find(s => s.stage === nextStageNum) || BUBBLE_STAGES[0];
+        currentStageNumRef.current = nextStageNum;
+        setCurrentStageNum(nextStageNum);
 
-          bubbleAudio.playStageComplete(soundEnabledRef.current);
-          confetti({
-            particleCount: 50,
-            spread: 70,
-            origin: { y: 0.6 }
+        bubbleAudio.playStageComplete(soundEnabledRef.current);
+        confetti({
+          particleCount: 50,
+          spread: 70,
+          origin: { y: 0.6 }
+        });
+
+        setStageBanner({
+          show: true,
+          title: `Stage ${nextStageNum}: ${nextStageDef.name}`,
+          subtitle: nextStageDef.subtitle,
+          icon: nextStageDef.icon
+        });
+
+        speak(`Hooray! Stage ${nextStageNum}! ${nextStageDef.name}!`, { enabled: soundEnabledRef.current });
+
+        setTimeout(() => {
+          setStageBanner(null);
+        }, 3500);
+      } else {
+        // Reached 1000 points in Stage 5: Session Complete!
+        setIsSessionComplete(true);
+        bubbleAudio.playVictoryFanfare(soundEnabledRef.current);
+        confetti({
+          particleCount: 120,
+          spread: 90,
+          origin: { y: 0.55 }
+        });
+
+        const latestStickers = statsRef.current.earnedStickers;
+        const unearned = REWARD_STICKERS.filter(s => !latestStickers.includes(s.id));
+        const prizeSticker = unearned[0] || REWARD_STICKERS[Math.floor(Math.random() * REWARD_STICKERS.length)];
+        if (prizeSticker && !latestStickers.includes(prizeSticker.id)) {
+          onUpdateStats({
+            score: statsRef.current.score + bubble.points,
+            earnedStickers: [...latestStickers, prizeSticker.id]
           });
-
-          setStageBanner({
-            show: true,
-            title: `Stage ${nextStageNum}: ${nextStageDef.name}`,
-            subtitle: nextStageDef.subtitle,
-            icon: nextStageDef.icon
-          });
-
-          speak(`Hooray! Stage ${nextStageNum}! ${nextStageDef.name}!`, { enabled: soundEnabledRef.current });
-
-          setTimeout(() => {
-            setStageBanner(null);
-          }, 3500);
-        } else {
-          // Reached 1000 points in Stage 5: Session Complete!
-          handleTriggerSessionComplete();
+          setUnlockedSticker(prizeSticker);
         }
+
+        speak('Hooray! You popped all the bubbles! You are a Bubble Master!', {
+          enabled: soundEnabledRef.current
+        });
       }
-
-      return nextScore;
-    });
-
-    setBubblesPoppedCount(prev => prev + 1);
-  }, [currentStage, currentStageNum, stats.score, onUpdateStats, triggerParticleBurst]);
-
-  // Session completion celebration
-  const handleTriggerSessionComplete = () => {
-    setIsSessionComplete(true);
-    bubbleAudio.playVictoryFanfare(soundEnabledRef.current);
-    confetti({
-      particleCount: 120,
-      spread: 90,
-      origin: { y: 0.55 }
-    });
-
-    // Unlock a special reward sticker into stats if not already owned
-    const unearned = REWARD_STICKERS.filter(s => !stats.earnedStickers.includes(s.id));
-    const prizeSticker = unearned[0] || REWARD_STICKERS[Math.floor(Math.random() * REWARD_STICKERS.length)];
-    if (prizeSticker && !stats.earnedStickers.includes(prizeSticker.id)) {
-      onUpdateStats({
-        earnedStickers: [...stats.earnedStickers, prizeSticker.id]
-      });
-      setUnlockedSticker(prizeSticker);
     }
 
-    speak('Hooray! You popped all the bubbles! You are a Bubble Master!', {
-      enabled: soundEnabledRef.current
-    });
-  };
+    setBubblesPoppedCount(prev => prev + 1);
+  }, [onUpdateStats, triggerParticleBurst]);
 
   // Replay from beginning (Stage 1)
   const handlePlayAgain = () => {
     setIsSessionComplete(false);
     setUnlockedSticker(null);
+    currentStageNumRef.current = 1;
     setCurrentStageNum(1);
+    sessionScoreRef.current = 0;
     setSessionScore(0);
     setBubblesPoppedCount(0);
     setBubbles([]);
@@ -458,11 +466,13 @@ export const BubblePopGame: React.FC<BubblePopGameProps> = ({
 
   // Direct stage switcher (for easy testing of all 5 stages and replaying favorites)
   const handleSelectStage = (stageNum: number) => {
+    currentStageNumRef.current = stageNum;
     setCurrentStageNum(stageNum);
     const targetStage = BUBBLE_STAGES.find(s => s.stage === stageNum) || BUBBLE_STAGES[0];
     // Adjust session score baseline to match the start of that stage
     const prevStage = BUBBLE_STAGES.find(s => s.stage === stageNum - 1);
     const baselineScore = prevStage ? prevStage.targetScore : 0;
+    sessionScoreRef.current = baselineScore;
     setSessionScore(baselineScore);
 
     setBubbles([]);
@@ -588,24 +598,42 @@ export const BubblePopGame: React.FC<BubblePopGameProps> = ({
 
           {/* Restart Button */}
           <button
+            type="button"
             onClick={handlePlayAgain}
-            className="p-2.5 bg-amber-100 hover:bg-amber-200 text-amber-800 rounded-2xl border border-amber-300 transition-transform active:scale-95 cursor-pointer flex items-center justify-center"
+            className="min-h-[44px] min-w-[44px] bg-amber-100 hover:bg-amber-200 text-amber-800 rounded-2xl border border-amber-300 transition-transform active:scale-95 cursor-pointer flex items-center justify-center"
             title="Restart Game"
+            aria-label="Restart game"
           >
             <RotateCcw className="w-5 h-5" />
           </button>
+
+          {/* Fullscreen Toggle */}
+          <FullscreenButton onClick={() => setIsFullscreen(true)} />
         </div>
       </div>
 
       {/* Main Interactive Game Arena */}
-      <div
-        ref={arenaRef}
-        className="relative w-full h-[620px] md:h-[680px] rounded-3xl overflow-hidden shadow-xl border-4 border-sky-200 bg-gradient-to-b from-sky-200 via-cyan-100 to-sky-300 select-none touch-none"
-        style={{
-          // @ts-expect-error custom CSS variable for GPU keyframes
-          '--arena-height': `-${arenaHeight + 160}px`
-        }}
+      <GameFullscreenContainer
+        isFullscreen={isFullscreen}
+        onExitFullscreen={() => setIsFullscreen(false)}
+        soundEnabled={stats.soundEnabled}
+        onToggleSound={onToggleSound}
+        statusText={`${sessionScore} pts · Stage ${currentStageNum}/5`}
+        backgroundClass="bg-gradient-to-b from-sky-200 via-cyan-100 to-sky-300"
+        overlayBar={true}
       >
+        <div
+          ref={arenaRef}
+          className={`relative w-full overflow-hidden bg-gradient-to-b from-sky-200 via-cyan-100 to-sky-300 select-none touch-none ${
+            isFullscreen
+              ? 'h-full rounded-none border-0'
+              : 'h-[calc(100dvh-210px)] min-h-[360px] max-h-[680px] rounded-3xl shadow-xl border-4 border-sky-200'
+          }`}
+          style={{
+            // @ts-expect-error custom CSS variable for GPU keyframes
+            '--arena-height': `-${arenaHeight + 160}px`
+          }}
+        >
         {/* Atmospheric Floating Sunbeams & Clouds in background */}
         <div className="absolute inset-0 pointer-events-none opacity-40 bg-[radial-gradient(circle_at_50%_0%,rgba(255,255,255,0.7),transparent_70%)]" />
 
@@ -629,7 +657,11 @@ export const BubblePopGame: React.FC<BubblePopGameProps> = ({
 
         {/* Stage Progress Banner Popup */}
         {stageBanner && stageBanner.show && (
-          <div className="absolute top-6 left-1/2 -translate-x-1/2 z-40 bg-white/95 backdrop-blur-md px-6 py-3 rounded-3xl shadow-xl border-3 border-amber-300 flex items-center gap-3 animate-bounce-gentle pointer-events-none">
+          <div
+            className={`absolute left-1/2 -translate-x-1/2 z-40 bg-white/95 backdrop-blur-md px-5 py-2.5 rounded-3xl shadow-xl border-3 border-amber-300 flex items-center gap-3 animate-bounce-gentle pointer-events-none ${
+              isFullscreen ? 'top-[max(4.5rem,calc(env(safe-area-inset-top)+4rem))]' : 'top-4 sm:top-6'
+            }`}
+          >
             <span className="text-3xl">{stageBanner.icon}</span>
             <div>
               <h2 className="text-lg md:text-xl font-heading font-bold text-amber-900 leading-tight">
@@ -853,7 +885,8 @@ export const BubblePopGame: React.FC<BubblePopGameProps> = ({
             </div>
           </div>
         )}
-      </div>
+        </div>
+      </GameFullscreenContainer>
 
       {/* Stage Selector & Testing Bar */}
       <div className="bg-white rounded-3xl p-4 md:p-5 shadow-md border-2 border-amber-200 mt-4">
