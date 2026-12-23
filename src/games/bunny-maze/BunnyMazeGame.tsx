@@ -281,29 +281,31 @@ export const BunnyMazeGame: React.FC<BunnyMazeGameProps> = ({
   const isLastLevel = currentLevelIndex === MAZE_LEVELS.length - 1;
 
   return (
-    <div className="max-w-4xl mx-auto px-4 pb-8">
+    <div className="max-w-4xl mx-auto px-3 sm:px-4 pb-8">
       {/* Compact Top Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-4 bg-white/90 backdrop-blur-sm px-4 py-3 rounded-3xl border-2 border-emerald-200 shadow-sm">
+      <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3 mb-3 sm:mb-4 bg-white/90 backdrop-blur-sm px-3 sm:px-4 py-2.5 sm:py-3 rounded-3xl border-2 border-emerald-200 shadow-sm">
         <button
+          type="button"
           onClick={handleBackHome}
-          className="flex items-center gap-2 px-3.5 py-2 bg-amber-100 hover:bg-amber-200 text-amber-900 rounded-2xl font-heading font-bold text-sm transition-colors cursor-pointer whitespace-nowrap"
-          aria-label="Home"
+          className="min-h-[44px] flex items-center gap-1.5 px-3 bg-amber-100 hover:bg-amber-200 text-amber-900 rounded-2xl font-heading font-bold text-sm transition-colors cursor-pointer whitespace-nowrap shrink-0"
+          aria-label="Back to Games"
         >
           <Home className="w-4 h-4" />
-          <span>Home</span>
+          <span>Games</span>
         </button>
 
-        <div className="flex items-center gap-2">
-          <span className="text-2xl" aria-hidden="true">🐰</span>
-          <h1 className="font-heading font-bold text-lg sm:text-xl text-emerald-950 whitespace-nowrap">
+        <div className="flex items-center gap-1.5 min-w-0 order-3 sm:order-2 w-full sm:w-auto justify-center">
+          <span className="text-xl sm:text-2xl shrink-0" aria-hidden="true">🐰</span>
+          <h1 className="font-heading font-bold text-base sm:text-xl text-emerald-950 whitespace-nowrap">
             Bunny Maze
           </h1>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 sm:gap-2 order-2 sm:order-3 shrink-0">
           <button
+            type="button"
             onClick={() => speak('Help the bunny find its carrot!', { enabled: stats.soundEnabled })}
-            className="p-2.5 bg-sky-100 hover:bg-sky-200 text-sky-800 rounded-2xl transition-colors cursor-pointer"
+            className="min-h-[44px] min-w-[44px] flex items-center justify-center bg-sky-100 hover:bg-sky-200 text-sky-800 rounded-2xl transition-colors cursor-pointer"
             title="Hear Instruction"
             aria-label="Hear Instruction"
           >
@@ -311,8 +313,9 @@ export const BunnyMazeGame: React.FC<BunnyMazeGameProps> = ({
           </button>
 
           <button
+            type="button"
             onClick={onToggleSound}
-            className={`px-3 py-2 rounded-2xl font-heading font-bold text-xs transition-colors cursor-pointer flex items-center gap-1.5 ${
+            className={`min-h-[44px] min-w-[44px] px-2.5 sm:px-3 rounded-2xl font-heading font-bold text-xs transition-colors cursor-pointer flex items-center justify-center gap-1.5 ${
               stats.soundEnabled
                 ? 'bg-emerald-100 hover:bg-emerald-200 text-emerald-900'
                 : 'bg-slate-100 hover:bg-slate-200 text-slate-500'
@@ -334,8 +337,9 @@ export const BunnyMazeGame: React.FC<BunnyMazeGameProps> = ({
           </button>
 
           <button
+            type="button"
             onClick={handleRestartLevel}
-            className="flex items-center gap-1.5 px-3.5 py-2 bg-orange-100 hover:bg-orange-200 text-orange-900 rounded-2xl font-heading font-bold text-sm transition-colors cursor-pointer whitespace-nowrap"
+            className="min-h-[44px] min-w-[44px] flex items-center justify-center gap-1.5 px-2.5 sm:px-3.5 bg-orange-100 hover:bg-orange-200 text-orange-900 rounded-2xl font-heading font-bold text-sm transition-colors cursor-pointer whitespace-nowrap"
             aria-label="Restart Level"
           >
             <RotateCcw className="w-4 h-4" />

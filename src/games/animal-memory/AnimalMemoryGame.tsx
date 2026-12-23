@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { UserStats, Sticker } from '../../types/game';
 import { HABITATS, LEVELS, AnimalItem, Habitat, LevelConfig } from './animalMemoryData';
 import { REWARD_STICKERS } from '../letties/wordData';
-import { ArrowLeft, RotateCcw, Eye, Star, Sparkles, Volume2, Home, ArrowRight } from 'lucide-react';
+import { ArrowLeft, RotateCcw, Eye, Star, Sparkles, Volume2, VolumeX, Home, ArrowRight } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { speak, stopSpeech } from '../../utils/speech';
 import { getAudioContext } from '../../utils/audio';
@@ -10,6 +10,7 @@ import { getAudioContext } from '../../utils/audio';
 interface AnimalMemoryGameProps {
   stats: UserStats;
   onUpdateStats: (newStats: Partial<UserStats>) => void;
+  onToggleSound?: () => void;
   onBackToHub: () => void;
   onOpenStickers: () => void;
 }
@@ -24,6 +25,7 @@ interface CardState {
 export const AnimalMemoryGame: React.FC<AnimalMemoryGameProps> = ({
   stats,
   onUpdateStats,
+  onToggleSound,
   onBackToHub,
   onOpenStickers
 }) => {
@@ -503,43 +505,59 @@ export const AnimalMemoryGame: React.FC<AnimalMemoryGameProps> = ({
   const cardStyles = getCardSizeStyles(currentLevel.gridCols.mobile);
 
   return (
-    /* iPhone Screen Size ABS Resolution (Max-w-[420px] viewport, mobile-first proportions) */
-    <div className="w-full flex justify-center bg-amber-50 min-h-screen py-2 select-none font-['Quicksand',sans-serif]">
-      <div className="w-full max-w-[420px] px-3 flex flex-col gap-3">
+    <div className="w-full flex justify-center bg-amber-50 py-1 select-none font-['Quicksand',sans-serif]">
+      <div className="w-full max-w-[440px] px-3 flex flex-col gap-3">
         {/* Top Header Bar */}
-        <div className="flex items-center justify-between gap-2 bg-white px-3.5 py-2.5 rounded-2xl shadow-sm border-2 border-amber-200">
+        <div className="flex items-center justify-between gap-2 bg-white px-2.5 sm:px-3.5 py-2 rounded-2xl shadow-sm border-2 border-amber-200">
           <button
+            type="button"
             onClick={onBackToHub}
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-amber-100 hover:bg-amber-200 text-amber-900 rounded-xl font-bold text-xs transition-all cursor-pointer border border-amber-300"
+            className="min-h-[40px] flex items-center gap-1 px-2.5 bg-amber-100 hover:bg-amber-200 text-amber-900 rounded-xl font-bold text-xs transition-colors cursor-pointer border border-amber-300 shrink-0 whitespace-nowrap"
           >
             <ArrowLeft className="w-4 h-4" />
-            <span>Arcade</span>
+            <span>Games</span>
           </button>
 
-          <div className="text-center">
-            <span className="text-[10px] font-bold text-amber-600 uppercase tracking-wider block">
-              Level {currentLevel.level} ({currentLevel.pairs} Pairs)
+          <div className="text-center min-w-0">
+            <span className="text-[10px] font-bold text-amber-600 uppercase tracking-wider block truncate">
+              Level {currentLevel.level} · {currentLevel.pairs} Pairs
             </span>
-            <h1 className="text-base font-heading font-bold text-slate-800 flex items-center justify-center gap-1.5">
-              <span>{currentHabitat.icon}</span>
-              <span>Animal Memory</span>
+            <h1 className="text-sm sm:text-base font-heading font-bold text-slate-800 flex items-center justify-center gap-1 truncate">
+              <span aria-hidden="true">{currentHabitat.icon}</span>
+              <span className="truncate">Memory</span>
             </h1>
           </div>
 
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1 shrink-0">
+            {onToggleSound && (
+              <button
+                type="button"
+                onClick={onToggleSound}
+                className="min-h-[40px] min-w-[40px] flex items-center justify-center bg-amber-50 hover:bg-amber-100 text-amber-900 rounded-xl transition-colors cursor-pointer border border-amber-200"
+                title={stats.soundEnabled ? 'Mute sound' : 'Turn sound on'}
+                aria-label={stats.soundEnabled ? 'Mute sound' : 'Turn sound on'}
+              >
+                {stats.soundEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4 text-slate-400" />}
+              </button>
+            )}
+
             <button
+              type="button"
               onClick={onOpenStickers}
-              className="flex items-center gap-1 px-2.5 py-1.5 bg-yellow-300 hover:bg-yellow-400 text-yellow-900 rounded-xl font-heading font-bold text-xs shadow-sm transition-transform hover:scale-105 cursor-pointer border border-yellow-400"
+              className="min-h-[40px] flex items-center gap-1 px-2 bg-yellow-300 hover:bg-yellow-400 text-yellow-900 rounded-xl font-heading font-bold text-xs shadow-sm transition-colors cursor-pointer border border-yellow-400"
               title="My Stickers"
+              aria-label={`Open Stickers (${stats.earnedStickers.length})`}
             >
               <Star className="w-3.5 h-3.5 fill-yellow-700 text-yellow-700" />
-              <span>({stats.earnedStickers.length})</span>
+              <span className="tabular-nums">{stats.earnedStickers.length}</span>
             </button>
 
             <button
+              type="button"
               onClick={setupGame}
               title="Restart Level"
-              className="p-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl transition-colors cursor-pointer border border-slate-300"
+              aria-label="Restart Level"
+              className="min-h-[40px] min-w-[40px] flex items-center justify-center bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl transition-colors cursor-pointer border border-slate-300"
             >
               <RotateCcw className="w-4 h-4" />
             </button>

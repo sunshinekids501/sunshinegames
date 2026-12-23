@@ -13,6 +13,7 @@ import { GuessMyAnimalGame } from './games/guess-my-animal/GuessMyAnimalGame';
 import { BunnyMazeGame } from './games/bunny-maze/BunnyMazeGame';
 import { StorybookGame } from './games/storybook/StorybookGame';
 import { stopSpeech } from './utils/speech';
+import { recordGameProgress } from './utils/gameProgress';
 
 export default function App() {
   const [activeGameId, setActiveGameId] = useState<GameId | 'hub'>('hub');
@@ -46,6 +47,14 @@ export default function App() {
   }, [activeGameId]);
 
   const handleUpdateStats = (newStats: Partial<UserStats>) => {
+    if (
+      activeGameId !== 'hub' &&
+      ((newStats.score !== undefined && newStats.score > stats.score) ||
+        (newStats.wordsCompleted !== undefined && newStats.wordsCompleted > stats.wordsCompleted))
+    ) {
+      const normalizedGameId: GameId = activeGameId === 'word-quartiles' ? 'letties' : activeGameId;
+      recordGameProgress(normalizedGameId, 1);
+    }
     setStats(prev => ({ ...prev, ...newStats }));
   };
 
@@ -72,18 +81,20 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-amber-50 text-slate-800 flex flex-col font-['Quicksand',sans-serif]">
-      {/* Navbar */}
-      <Navbar
-        soundEnabled={stats.soundEnabled}
-        onToggleSound={toggleSound}
-        onOpenStickers={() => setIsStickersModalOpen(true)}
-        stickerCount={stats.earnedStickers.length}
-        onSelectHub={() => setActiveGameId('hub')}
-        onNavigateSection={navigateToSection}
-      />
+      {/* Hub-only Navbar so active games maximize mobile viewport space */}
+      {activeGameId === 'hub' && (
+        <Navbar
+          soundEnabled={stats.soundEnabled}
+          onToggleSound={toggleSound}
+          onOpenStickers={() => setIsStickersModalOpen(true)}
+          stickerCount={stats.earnedStickers.length}
+          onSelectHub={() => setActiveGameId('hub')}
+          onNavigateSection={navigateToSection}
+        />
+      )}
 
       {/* Main Content View */}
-      <main className="flex-1 py-3 sm:py-6">
+      <main className={activeGameId === 'hub' ? 'flex-1 py-3 sm:py-6' : 'flex-1 py-2 sm:py-4'}>
         {activeGameId === 'hub' && (
           <GameHub
             onSelectGame={(id) => setActiveGameId(id as GameId)}
@@ -98,6 +109,7 @@ export default function App() {
           <LettiesGame
             stats={stats}
             onUpdateStats={handleUpdateStats}
+            onToggleSound={toggleSound}
             onBackToHub={() => setActiveGameId('hub')}
             onOpenStickers={() => setIsStickersModalOpen(true)}
           />
@@ -127,6 +139,7 @@ export default function App() {
           <AnimalWordHuntGame
             stats={stats}
             onUpdateStats={handleUpdateStats}
+            onToggleSound={toggleSound}
             onBackToHub={() => setActiveGameId('hub')}
             onOpenStickers={() => setIsStickersModalOpen(true)}
           />
@@ -136,6 +149,7 @@ export default function App() {
           <AnimalMemoryGame
             stats={stats}
             onUpdateStats={handleUpdateStats}
+            onToggleSound={toggleSound}
             onBackToHub={() => setActiveGameId('hub')}
             onOpenStickers={() => setIsStickersModalOpen(true)}
           />

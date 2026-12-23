@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { UserStats, Sticker } from '../../types/game';
 import { ANIMAL_LEVELS, ANIMAL_DICTIONARY, generatePuzzle, GeneratedPuzzle } from './animalData';
-import { ArrowLeft, Star, Sparkles, RotateCcw, CheckCircle2 } from 'lucide-react';
+import { ArrowLeft, Star, Sparkles, RotateCcw, CheckCircle2, Volume2, VolumeX } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { speak, stopSpeech } from '../../utils/speech';
 import { getAudioContext } from '../../utils/audio';
@@ -9,6 +9,7 @@ import { getAudioContext } from '../../utils/audio';
 interface AnimalWordHuntGameProps {
   stats: UserStats;
   onUpdateStats: (newStats: Partial<UserStats>) => void;
+  onToggleSound?: () => void;
   onBackToHub: () => void;
   onOpenStickers: () => void;
 }
@@ -25,6 +26,7 @@ const NEW_STICKERS: Sticker[] = [
 export const AnimalWordHuntGame: React.FC<AnimalWordHuntGameProps> = ({
   stats,
   onUpdateStats,
+  onToggleSound,
   onBackToHub,
   onOpenStickers,
 }) => {
@@ -215,63 +217,81 @@ export const AnimalWordHuntGame: React.FC<AnimalWordHuntGameProps> = ({
   };
 
   return (
-    <div className="max-w-4xl mx-auto px-4 py-6 select-none" onMouseUp={handleDragEnd} onTouchEnd={handleDragEnd}>
+    <div className="max-w-4xl mx-auto px-3 sm:px-4 py-2 sm:py-4 select-none" onMouseUp={handleDragEnd} onTouchEnd={handleDragEnd}>
       {/* Top Navigation / Header */}
-      <div className="flex flex-wrap items-center justify-between gap-4 mb-6 bg-white p-4 rounded-3xl shadow-sm border-2 border-amber-200">
+      <div className="flex flex-wrap items-center justify-between gap-2.5 sm:gap-4 mb-4 sm:mb-6 bg-white p-3 sm:p-4 rounded-3xl shadow-sm border-2 border-amber-200">
         <button
+          type="button"
           onClick={onBackToHub}
-          className="px-4 py-2 bg-amber-100 hover:bg-amber-200 text-amber-900 rounded-2xl font-heading font-bold text-sm transition-all flex items-center gap-2 cursor-pointer"
+          className="min-h-[44px] px-3 sm:px-4 bg-amber-100 hover:bg-amber-200 text-amber-900 rounded-2xl font-heading font-bold text-sm transition-colors flex items-center gap-1.5 cursor-pointer shrink-0 whitespace-nowrap"
         >
           <ArrowLeft className="w-5 h-5" />
-          <span>Back to Hub</span>
+          <span className="hidden sm:inline">Back to Hub</span>
+          <span className="sm:hidden">Games</span>
         </button>
 
-        <div className="text-center">
-          <span className="text-xs font-bold text-amber-600 uppercase tracking-wider block">Level {currentLevelIndex + 1} of {ANIMAL_LEVELS.length}</span>
-          <h1 className="text-xl md:text-2xl font-heading font-bold text-slate-800">{level.title}</h1>
+        <div className="text-center order-3 sm:order-2 w-full sm:w-auto">
+          <span className="text-[11px] font-bold text-amber-600 uppercase tracking-wider block">Level {currentLevelIndex + 1} of {ANIMAL_LEVELS.length}</span>
+          <h1 className="text-lg sm:text-2xl font-heading font-bold text-slate-800">{level.title}</h1>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-1.5 sm:gap-2 order-2 sm:order-3">
           {/* Difficulty Toggle */}
           <div className="flex items-center gap-1 bg-amber-100 p-1 rounded-2xl border border-amber-200">
             <button
+              type="button"
               onClick={() => setDifficulty('easy')}
-              className={`px-3 py-1.5 text-xs font-bold rounded-xl transition-all cursor-pointer ${
+              className={`min-h-[36px] px-2.5 sm:px-3 text-xs font-bold rounded-xl transition-colors cursor-pointer whitespace-nowrap ${
                 difficulty === 'easy' ? 'bg-amber-500 text-white shadow-sm' : 'text-amber-900 hover:text-amber-950'
               }`}
             >
-              Easy 🐣
+              Easy
             </button>
             <button
+              type="button"
               onClick={() => setDifficulty('hard')}
-              className={`px-3 py-1.5 text-xs font-bold rounded-xl transition-all cursor-pointer ${
+              className={`min-h-[36px] px-2.5 sm:px-3 text-xs font-bold rounded-xl transition-colors cursor-pointer whitespace-nowrap ${
                 difficulty === 'hard' ? 'bg-amber-500 text-white shadow-sm' : 'text-amber-900 hover:text-amber-950'
               }`}
             >
-              Hard 🦁
+              Hard
             </button>
           </div>
 
+          {onToggleSound && (
+            <button
+              type="button"
+              onClick={onToggleSound}
+              className="min-h-[44px] min-w-[44px] flex items-center justify-center bg-amber-100 hover:bg-amber-200 text-amber-900 rounded-2xl transition-colors cursor-pointer shrink-0"
+              title={stats.soundEnabled ? 'Mute sound' : 'Turn sound on'}
+              aria-label={stats.soundEnabled ? 'Mute sound' : 'Turn sound on'}
+            >
+              {stats.soundEnabled ? <Volume2 className="w-5 h-5" /> : <VolumeX className="w-5 h-5 text-slate-400" />}
+            </button>
+          )}
+
           <button
+            type="button"
             onClick={onOpenStickers}
-            className="px-4 py-2 bg-yellow-100 hover:bg-yellow-200 text-yellow-800 rounded-2xl font-heading font-bold text-sm transition-all flex items-center gap-2 cursor-pointer"
+            className="min-h-[44px] px-3 bg-yellow-100 hover:bg-yellow-200 text-yellow-800 rounded-2xl font-heading font-bold text-sm transition-colors flex items-center gap-1 cursor-pointer shrink-0 whitespace-nowrap"
+            aria-label={`Open Stickers (${stats.earnedStickers.length})`}
           >
-            <Star className="w-5 h-5 fill-yellow-500 text-yellow-600" />
-            <span>Stickers ({stats.earnedStickers.length})</span>
+            <Star className="w-4 h-4 fill-yellow-500 text-yellow-600" />
+            <span className="tabular-nums">{stats.earnedStickers.length}</span>
           </button>
         </div>
       </div>
 
       {/* Feedback Banner */}
-      <div className="bg-gradient-to-r from-amber-300 to-yellow-300 rounded-2xl p-4 text-center font-heading font-bold text-amber-900 shadow-md mb-6 text-lg flex items-center justify-center gap-3">
-        <Sparkles className="w-6 h-6 text-amber-700 animate-spin" />
+      <div className="bg-gradient-to-r from-amber-300 to-yellow-300 rounded-2xl px-4 py-3 text-center font-heading font-bold text-amber-900 shadow-sm mb-4 sm:mb-6 text-sm sm:text-lg flex items-center justify-center gap-2">
+        <Sparkles className="w-5 h-5 text-amber-700 shrink-0" aria-hidden="true" />
         <span>{feedbackMessage}</span>
       </div>
 
       {/* Main Game Area */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-start">
         {/* Left: Clues Area */}
-        <div className="bg-white p-6 rounded-3xl shadow-md border-2 border-amber-200 md:col-span-1">
+        <div className="bg-white p-4 sm:p-6 rounded-3xl shadow-md border-2 border-amber-200 md:col-span-1 order-2 md:order-1">
           <div className="flex items-center justify-between mb-3">
             <h3 className="font-heading font-bold text-slate-800 text-lg flex items-center gap-2">
               <span>🐾 {difficulty === 'easy' ? 'Animal List' : 'Hidden Words'}</span>
@@ -336,10 +356,10 @@ export const AnimalWordHuntGame: React.FC<AnimalWordHuntGameProps> = ({
         </div>
 
         {/* Center / Right: Letter Grid */}
-        <div className="bg-white p-6 md:p-8 rounded-3xl shadow-md border-2 border-amber-200 md:col-span-2 flex flex-col items-center justify-center">
+        <div className="bg-white p-3.5 sm:p-6 md:p-8 rounded-3xl shadow-md border-2 border-amber-200 md:col-span-2 flex flex-col items-center justify-center order-1 md:order-2">
           <div
             ref={gridRef}
-            className="grid gap-3 select-none touch-none"
+            className="grid gap-1.5 sm:gap-3 w-full max-w-md select-none touch-none"
             style={{
               gridTemplateColumns: `repeat(${level.gridSize}, minmax(0, 1fr))`
             }}
@@ -370,12 +390,12 @@ export const AnimalWordHuntGame: React.FC<AnimalWordHuntGameProps> = ({
                     }}
                     data-row={rowIdx}
                     data-col={colIdx}
-                    className={`w-12 h-12 md:w-16 md:h-16 rounded-2xl flex items-center justify-center font-heading font-bold text-2xl md:text-3xl transition-all cursor-pointer shadow-sm border-2 ${
+                    className={`aspect-square w-full min-h-[42px] rounded-xl sm:rounded-2xl flex items-center justify-center font-heading font-bold text-xl sm:text-2xl md:text-3xl transition-transform cursor-pointer shadow-sm border-2 ${
                       found
                         ? 'bg-emerald-400 text-white border-emerald-600 scale-95 shadow-inner'
                         : selected
-                        ? 'bg-amber-400 text-white border-amber-600 scale-110 shadow-lg'
-                        : 'bg-amber-50 text-slate-800 border-amber-200 hover:bg-amber-100 hover:scale-105'
+                        ? 'bg-amber-400 text-white border-amber-600 scale-105 shadow-lg'
+                        : 'bg-amber-50 text-slate-800 border-amber-200 hover:bg-amber-100'
                     }`}
                   >
                     {char}

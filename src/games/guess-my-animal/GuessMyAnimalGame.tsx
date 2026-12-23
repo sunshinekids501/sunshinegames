@@ -18,6 +18,7 @@ import {
   Volume2,
   VolumeX
 } from 'lucide-react';
+import { recordGameProgress } from '../../utils/gameProgress';
 import { UserStats } from '../../types/game';
 import { speak, stopSpeech } from '../../utils/speech';
 import {
@@ -263,6 +264,7 @@ export const GuessMyAnimalGame: React.FC<GuessMyAnimalGameProps> = ({
           : { ...prev, p1: prev.p1 + earned }
       );
       setPhase('REVEAL');
+      recordGameProgress('guess-my-animal', 1);
       guessAnimalAudio.playCorrectChime(stats.soundEnabled);
 
       confetti({
@@ -348,29 +350,31 @@ export const GuessMyAnimalGame: React.FC<GuessMyAnimalGameProps> = ({
   const timerPercent = Math.round((timeLeft / ROUND_TIME_SECONDS) * 100);
 
   return (
-    <div className="max-w-3xl mx-auto px-4 pb-8">
+    <div className="max-w-3xl mx-auto px-3 sm:px-4 pb-8">
       {/* Compact Top Game Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-5 bg-white/90 backdrop-blur-sm px-4 py-3 rounded-3xl border-2 border-amber-200 shadow-sm">
+      <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3 mb-4 sm:mb-5 bg-white/90 backdrop-blur-sm px-3 sm:px-4 py-2.5 sm:py-3 rounded-3xl border-2 border-amber-200 shadow-sm">
         <button
+          type="button"
           onClick={handleBackHome}
-          className="flex items-center gap-2 px-3.5 py-2 bg-amber-100 hover:bg-amber-200 text-amber-900 rounded-2xl font-heading font-bold text-sm transition-colors cursor-pointer whitespace-nowrap"
-          aria-label="Back to Home"
+          className="min-h-[44px] flex items-center gap-1.5 px-3 sm:px-3.5 bg-amber-100 hover:bg-amber-200 text-amber-900 rounded-2xl font-heading font-bold text-sm transition-colors cursor-pointer whitespace-nowrap shrink-0"
+          aria-label="Back to Games"
         >
           <ArrowLeft className="w-4 h-4" />
-          <span>Home</span>
+          <span>Games</span>
         </button>
 
-        <div className="flex items-center gap-2">
-          <span className="text-xl" aria-hidden="true">🐾</span>
-          <h1 className="font-heading font-bold text-lg sm:text-xl text-amber-950 whitespace-nowrap">
+        <div className="flex items-center gap-1.5 min-w-0">
+          <span className="text-xl shrink-0" aria-hidden="true">🐾</span>
+          <h1 className="font-heading font-bold text-base sm:text-xl text-amber-950 whitespace-nowrap truncate">
             Guess My Animal
           </h1>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           <button
+            type="button"
             onClick={() => setMusicEnabled(prev => !prev)}
-            className={`p-2.5 rounded-2xl transition-colors cursor-pointer flex items-center gap-1.5 text-xs font-bold ${
+            className={`min-h-[44px] min-w-[44px] px-2.5 rounded-2xl transition-colors cursor-pointer flex items-center justify-center gap-1.5 text-xs font-bold ${
               musicEnabled && stats.soundEnabled
                 ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
                 : 'bg-slate-100 text-slate-500 hover:bg-slate-200'
@@ -383,8 +387,9 @@ export const GuessMyAnimalGame: React.FC<GuessMyAnimalGameProps> = ({
           </button>
 
           <button
+            type="button"
             onClick={onToggleSound}
-            className="p-2.5 bg-amber-100 hover:bg-amber-200 text-amber-900 rounded-2xl transition-colors cursor-pointer"
+            className="min-h-[44px] min-w-[44px] flex items-center justify-center bg-amber-100 hover:bg-amber-200 text-amber-900 rounded-2xl transition-colors cursor-pointer"
             title={stats.soundEnabled ? 'Mute Sound' : 'Unmute Sound'}
             aria-label={stats.soundEnabled ? 'Mute Sound' : 'Unmute Sound'}
           >
@@ -393,8 +398,9 @@ export const GuessMyAnimalGame: React.FC<GuessMyAnimalGameProps> = ({
 
           {phase !== 'WELCOME' && (
             <button
+              type="button"
               onClick={handleRestartToWelcome}
-              className="p-2.5 bg-orange-100 hover:bg-orange-200 text-orange-800 rounded-2xl transition-colors cursor-pointer"
+              className="min-h-[44px] min-w-[44px] flex items-center justify-center bg-orange-100 hover:bg-orange-200 text-orange-800 rounded-2xl transition-colors cursor-pointer"
               title="Restart Game"
               aria-label="Restart Game"
             >

@@ -273,31 +273,35 @@ export const StorybookGame: React.FC<StorybookGameProps> = ({
       )}
 
       {/* Top Navigation & Status Bar */}
-      <div className="flex items-center justify-between gap-3 bg-white/80 backdrop-blur-sm p-3.5 rounded-2xl border-2 border-amber-200 shadow-sm">
+      <div className="flex items-center justify-between gap-2 sm:gap-3 bg-white/90 backdrop-blur-sm px-3 py-2.5 sm:p-3.5 rounded-2xl border-2 border-amber-200 shadow-sm">
         <button
+          type="button"
           onClick={() => {
             stopSpeech();
             onBackToHub();
           }}
-          className="flex items-center gap-2 px-3.5 py-1.5 bg-amber-100 hover:bg-amber-200 text-amber-900 rounded-xl font-heading font-bold text-xs transition-colors cursor-pointer"
+          className="min-h-[44px] flex items-center gap-1.5 px-3 bg-amber-100 hover:bg-amber-200 text-amber-900 rounded-xl font-heading font-bold text-xs sm:text-sm transition-colors cursor-pointer shrink-0 whitespace-nowrap"
         >
           <ArrowLeft className="w-4 h-4" />
-          <span>All Games</span>
+          <span className="hidden sm:inline">All Games</span>
+          <span className="sm:hidden">Games</span>
         </button>
 
-        <div className="flex items-center gap-2">
-          <span className="text-xl">📖</span>
-          <h1 className="font-heading font-bold text-base md:text-lg text-slate-800">
+        <div className="flex items-center gap-1.5 min-w-0">
+          <span className="text-lg sm:text-xl shrink-0" aria-hidden="true">📖</span>
+          <h1 className="font-heading font-bold text-sm sm:text-base md:text-lg text-slate-800 truncate">
             Milo &amp; the Golden Lights
           </h1>
         </div>
 
         <button
+          type="button"
           onClick={onOpenStickers}
-          className="flex items-center gap-1.5 px-3 py-1.5 bg-yellow-100 hover:bg-yellow-200 text-amber-900 rounded-xl text-xs font-heading font-bold transition-colors cursor-pointer border border-yellow-300"
+          aria-label={`Open Stickers (${stats.earnedStickers.length})`}
+          className="min-h-[44px] flex items-center gap-1.5 px-3 bg-yellow-100 hover:bg-yellow-200 text-amber-900 rounded-xl text-xs sm:text-sm font-heading font-bold transition-colors cursor-pointer border border-yellow-300 shrink-0 whitespace-nowrap"
         >
-          <Star className="w-3.5 h-3.5 fill-amber-500 text-amber-500" />
-          <span>{stats.earnedStickers.length}</span>
+          <Star className="w-4 h-4 fill-amber-500 text-amber-500" />
+          <span className="tabular-nums">{stats.earnedStickers.length}</span>
         </button>
       </div>
 

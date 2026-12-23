@@ -436,27 +436,29 @@ export const ShapeTrainGame: React.FC<ShapeTrainGameProps> = ({
   return (
     <div className="max-w-6xl mx-auto px-3 sm:px-4 py-4 select-none flex flex-col font-['Quicksand',sans-serif]">
       {/* Top Bar Header & HUD */}
-      <div className="bg-white rounded-3xl p-4 md:p-5 shadow-md border-2 border-amber-200 mb-4 flex flex-wrap items-center justify-between gap-3 sm:gap-4">
+      <div className="bg-white rounded-3xl p-3 sm:p-4 md:p-5 shadow-md border-2 border-amber-200 mb-3 sm:mb-4 flex flex-wrap items-center justify-between gap-2.5 sm:gap-4">
         {/* Left: Back to Hub + Title */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
           <button
+            type="button"
             onClick={() => {
               clearAllTimeouts();
               stopSpeech();
               trainAudio.stopBackgroundMusic();
               onBackToHub();
             }}
-            className="flex items-center gap-2 px-4 py-2.5 bg-amber-100 hover:bg-amber-200 text-amber-900 rounded-2xl font-heading font-bold text-sm shadow-sm transition-transform active:scale-95 cursor-pointer border border-amber-300"
+            className="min-h-[44px] flex items-center gap-1.5 px-3 sm:px-4 bg-amber-100 hover:bg-amber-200 text-amber-900 rounded-2xl font-heading font-bold text-sm shadow-sm transition-transform active:scale-95 cursor-pointer border border-amber-300 shrink-0 whitespace-nowrap"
           >
             <ArrowLeft className="w-4 h-4" />
-            <span>Games Hub</span>
+            <span className="hidden sm:inline">Games Hub</span>
+            <span className="sm:hidden">Games</span>
           </button>
 
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="text-2xl">🚂</span>
-              <h1 className="text-lg sm:text-xl md:text-2xl font-heading font-bold text-slate-800">
-                Shape & Pattern Train
+          <div className="min-w-0">
+            <div className="flex items-center gap-1.5">
+              <span className="text-xl sm:text-2xl shrink-0" aria-hidden="true">🚂</span>
+              <h1 className="text-base sm:text-xl md:text-2xl font-heading font-bold text-slate-800 truncate">
+                Shape &amp; Pattern Train
               </h1>
             </div>
             <p className="text-xs text-slate-500 hidden sm:block">
@@ -466,34 +468,35 @@ export const ShapeTrainGame: React.FC<ShapeTrainGameProps> = ({
         </div>
 
         {/* Center: Score + Trains Completed */}
-        <div className="flex items-center gap-4 bg-amber-50 px-4 sm:px-5 py-2 rounded-2xl border border-amber-200">
-          <div className="text-center">
-            <span className="text-[11px] font-bold text-amber-700 uppercase tracking-wider block">
+        <div className="flex items-center gap-3 sm:gap-4 bg-amber-50 px-3 sm:px-5 py-1.5 sm:py-2 rounded-2xl border border-amber-200 order-3 sm:order-2 w-full sm:w-auto justify-around sm:justify-center">
+          <div className="flex items-center gap-1.5 sm:flex-col sm:gap-0 sm:text-center">
+            <span className="text-[11px] font-bold text-amber-700 uppercase tracking-wider">
               Score
             </span>
-            <span className="text-xl sm:text-2xl md:text-3xl font-heading font-bold text-amber-600 flex items-center gap-1 justify-center">
-              <Star className="w-5 h-5 fill-amber-500 text-amber-500" />
+            <span className="text-lg sm:text-2xl md:text-3xl font-heading font-bold text-amber-600 flex items-center gap-1 justify-center tabular-nums">
+              <Star className="w-4 h-4 sm:w-5 sm:h-5 fill-amber-500 text-amber-500" />
               <span>{stats.score}</span>
             </span>
           </div>
 
-          <div className="h-8 w-px bg-amber-200 hidden sm:block" />
+          <div className="h-6 sm:h-8 w-px bg-amber-200" />
 
-          <div className="text-center hidden sm:block">
-            <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider block">
-              Trains Loaded
+          <div className="flex items-center gap-1.5 sm:flex-col sm:gap-0 sm:text-center">
+            <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+              Trains
             </span>
-            <span className="text-2xl font-heading font-bold text-slate-800">
-              {trainsCompletedCount} 🚂
+            <span className="text-lg sm:text-2xl font-heading font-bold text-slate-800 tabular-nums">
+              {trainsCompletedCount}
             </span>
           </div>
         </div>
 
         {/* Right: Music, Sound & Refresh controls */}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 sm:gap-2 order-2 sm:order-3 shrink-0">
           <button
+            type="button"
             onClick={() => setIsMusicEnabled(!isMusicEnabled)}
-            className={`p-2.5 rounded-2xl border transition-colors cursor-pointer flex items-center justify-center ${
+            className={`min-h-[44px] min-w-[44px] rounded-2xl border transition-colors cursor-pointer flex items-center justify-center ${
               isMusicEnabled && stats.soundEnabled
                 ? 'bg-emerald-100 hover:bg-emerald-200 text-emerald-800 border-emerald-300'
                 : 'bg-slate-100 hover:bg-slate-200 text-slate-400 border-slate-300'
@@ -506,8 +509,9 @@ export const ShapeTrainGame: React.FC<ShapeTrainGameProps> = ({
 
           {onToggleSound && (
             <button
+              type="button"
               onClick={onToggleSound}
-              className={`p-2.5 rounded-2xl border transition-colors cursor-pointer flex items-center justify-center ${
+              className={`min-h-[44px] min-w-[44px] rounded-2xl border transition-colors cursor-pointer flex items-center justify-center ${
                 stats.soundEnabled
                   ? 'bg-amber-100 hover:bg-amber-200 text-amber-800 border-amber-300'
                   : 'bg-slate-100 hover:bg-slate-200 text-slate-400 border-slate-300'
@@ -520,8 +524,9 @@ export const ShapeTrainGame: React.FC<ShapeTrainGameProps> = ({
           )}
 
           <button
+            type="button"
             onClick={handleRestartRound}
-            className="p-2.5 bg-amber-100 hover:bg-amber-200 text-amber-800 rounded-2xl border border-amber-300 transition-transform active:scale-95 cursor-pointer flex items-center justify-center"
+            className="min-h-[44px] min-w-[44px] bg-amber-100 hover:bg-amber-200 text-amber-800 rounded-2xl border border-amber-300 transition-transform active:scale-95 cursor-pointer flex items-center justify-center"
             title="New Train"
             aria-label="New train"
           >

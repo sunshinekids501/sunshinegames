@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { WORD_PUZZLES, CATEGORIES, REWARD_STICKERS } from './wordData';
 import { WordPuzzle, UserStats } from '../../types/game';
-import { Volume2, Sparkles, Trophy, RotateCcw, ArrowLeft, Lightbulb, Star, ArrowRight, Home } from 'lucide-react';
+import { Volume2, VolumeX, Sparkles, Trophy, RotateCcw, ArrowLeft, Lightbulb, Star, ArrowRight, Home } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { speak, stopSpeech } from '../../utils/speech';
 
@@ -10,6 +10,7 @@ import { getAudioContext } from '../../utils/audio';
 interface LettiesGameProps {
   stats: UserStats;
   onUpdateStats: (newStats: Partial<UserStats>) => void;
+  onToggleSound?: () => void;
   onBackToHub: () => void;
   onOpenStickers: () => void;
 }
@@ -23,6 +24,7 @@ interface TileItem {
 export const LettiesGame: React.FC<LettiesGameProps> = ({
   stats,
   onUpdateStats,
+  onToggleSound,
   onBackToHub,
   onOpenStickers
 }) => {
@@ -263,37 +265,52 @@ export const LettiesGame: React.FC<LettiesGameProps> = ({
   const nextCategoryInfo = CATEGORIES.find(c => c.id === currentCategoryInfo.nextCategory) || CATEGORIES[0];
 
   return (
-    <div className="max-w-4xl mx-auto px-4 py-4 md:py-6">
+    <div className="max-w-4xl mx-auto px-3 sm:px-4 py-2 sm:py-4">
       {/* Top Header Controls */}
-      <div className="flex items-center justify-between mb-6 gap-2">
+      <div className="flex items-center justify-between mb-4 sm:mb-6 gap-2">
         <button
+          type="button"
           onClick={onBackToHub}
-          className="flex items-center gap-2 px-4 py-2.5 bg-white text-slate-700 rounded-2xl shadow-sm hover:bg-amber-100 transition-all font-bold text-sm border-2 border-amber-200 cursor-pointer"
+          className="min-h-[44px] flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 bg-white text-slate-700 rounded-2xl shadow-sm hover:bg-amber-100 transition-colors font-bold text-sm border-2 border-amber-200 cursor-pointer shrink-0 whitespace-nowrap"
         >
           <ArrowLeft className="w-5 h-5 text-amber-500" />
           <span className="hidden sm:inline">Back to Arcade</span>
-          <span className="sm:hidden">Arcade</span>
+          <span className="sm:hidden">Games</span>
         </button>
 
-        <div className="flex items-center gap-3">
-          <div className="flex items-center gap-2 bg-white px-4 py-2 rounded-2xl shadow-sm border-2 border-amber-200">
-            <Trophy className="w-5 h-5 text-yellow-500" />
-            <span className="font-heading font-bold text-slate-800 text-lg tabular-nums">{stats.score} pts</span>
+        <div className="flex items-center gap-1.5 sm:gap-2.5">
+          <div className="min-h-[44px] flex items-center gap-1.5 bg-white px-3 sm:px-4 rounded-2xl shadow-sm border-2 border-amber-200">
+            <Trophy className="w-4 h-4 sm:w-5 sm:h-5 text-yellow-500 shrink-0" />
+            <span className="font-heading font-bold text-slate-800 text-sm sm:text-lg tabular-nums whitespace-nowrap">{stats.score} pts</span>
           </div>
 
+          {onToggleSound && (
+            <button
+              type="button"
+              onClick={onToggleSound}
+              className="min-h-[44px] min-w-[44px] flex items-center justify-center bg-white hover:bg-amber-100 text-amber-800 rounded-2xl shadow-sm border-2 border-amber-200 transition-colors cursor-pointer shrink-0"
+              title={stats.soundEnabled ? 'Mute sound' : 'Turn sound on'}
+              aria-label={stats.soundEnabled ? 'Mute sound' : 'Turn sound on'}
+            >
+              {stats.soundEnabled ? <Volume2 className="w-5 h-5" /> : <VolumeX className="w-5 h-5 text-slate-400" />}
+            </button>
+          )}
+
           <button
+            type="button"
             onClick={onOpenStickers}
-            className="flex items-center gap-2 px-4 py-2 bg-yellow-300 text-yellow-900 rounded-2xl shadow-sm hover:bg-yellow-400 transition-all font-bold text-sm border-2 border-yellow-400 cursor-pointer animate-bounce-gentle"
+            className="min-h-[44px] flex items-center gap-1.5 px-3 sm:px-4 bg-yellow-300 text-yellow-900 rounded-2xl shadow-sm hover:bg-yellow-400 transition-colors font-bold text-sm border-2 border-yellow-400 cursor-pointer shrink-0 whitespace-nowrap"
+            aria-label={`Open Stickers (${stats.earnedStickers.length})`}
           >
-            <Star className="w-5 h-5 fill-yellow-700" />
+            <Star className="w-4 h-4 sm:w-5 sm:h-5 fill-yellow-700 shrink-0" />
             <span className="hidden sm:inline">Stickers</span>
-            <span className="tabular-nums">({stats.earnedStickers.length})</span>
+            <span className="tabular-nums">{stats.earnedStickers.length}</span>
           </button>
         </div>
       </div>
 
       {/* Category Tabs */}
-      <div className="flex flex-wrap justify-center gap-2 mb-6">
+      <div className="flex flex-wrap justify-center gap-2 mb-4 sm:mb-6">
         {CATEGORIES.map(cat => (
           <button
             key={cat.id}

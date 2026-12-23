@@ -491,27 +491,29 @@ export const BubblePopGame: React.FC<BubblePopGameProps> = ({
   const progressPercent = Math.min(100, Math.round((currentStageCurrent / currentStageGoal) * 100));
 
   return (
-    <div className="max-w-6xl mx-auto px-4 py-4 select-none flex flex-col font-['Quicksand',sans-serif]">
+    <div className="max-w-6xl mx-auto px-3 sm:px-4 py-2 sm:py-4 select-none flex flex-col font-['Quicksand',sans-serif]">
       {/* Top Header & HUD */}
-      <div className="bg-white rounded-3xl p-4 md:p-5 shadow-md border-2 border-amber-200 mb-4 flex flex-wrap items-center justify-between gap-4">
+      <div className="bg-white rounded-3xl p-3 sm:p-4 md:p-5 shadow-md border-2 border-amber-200 mb-3 sm:mb-4 flex flex-wrap items-center justify-between gap-2.5 sm:gap-4">
         {/* Left: Back to Hub + Title */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
           <button
+            type="button"
             onClick={() => {
               stopSpeech();
               bubbleAudio.stopBackgroundMusic();
               onBackToHub();
             }}
-            className="flex items-center gap-2 px-4 py-2.5 bg-amber-100 hover:bg-amber-200 text-amber-900 rounded-2xl font-heading font-bold text-sm shadow-sm transition-transform active:scale-95 cursor-pointer border border-amber-300"
+            className="min-h-[44px] flex items-center gap-1.5 px-3 sm:px-4 bg-amber-100 hover:bg-amber-200 text-amber-900 rounded-2xl font-heading font-bold text-sm shadow-sm transition-transform active:scale-95 cursor-pointer border border-amber-300 shrink-0 whitespace-nowrap"
           >
             <ArrowLeft className="w-4 h-4" />
-            <span>Games Hub</span>
+            <span className="hidden sm:inline">Games Hub</span>
+            <span className="sm:hidden">Games</span>
           </button>
 
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="text-2xl">🫧</span>
-              <h1 className="text-xl md:text-2xl font-heading font-bold text-slate-800">
+          <div className="min-w-0">
+            <div className="flex items-center gap-1.5">
+              <span className="text-xl sm:text-2xl shrink-0" aria-hidden="true">🫧</span>
+              <h1 className="text-base sm:text-xl md:text-2xl font-heading font-bold text-slate-800 truncate">
                 Bubble Pop
               </h1>
             </div>
@@ -522,26 +524,26 @@ export const BubblePopGame: React.FC<BubblePopGameProps> = ({
         </div>
 
         {/* Center: Large, readable Score & Stage Progress */}
-        <div className="flex items-center gap-4 bg-amber-50 px-5 py-2 rounded-2xl border border-amber-200">
-          <div className="text-center">
-            <span className="text-[11px] font-bold text-amber-700 uppercase tracking-wider block">
+        <div className="flex items-center gap-3 sm:gap-4 bg-amber-50 px-3 sm:px-5 py-1.5 sm:py-2 rounded-2xl border border-amber-200 order-3 sm:order-2 w-full sm:w-auto justify-between sm:justify-center">
+          <div className="flex items-center gap-1.5 sm:flex-col sm:gap-0 sm:text-center">
+            <span className="text-[11px] font-bold text-amber-700 uppercase tracking-wider">
               Score
             </span>
-            <span className="text-2xl md:text-3xl font-heading font-bold text-amber-600 flex items-center gap-1 justify-center">
-              <Star className="w-5 h-5 fill-amber-500 text-amber-500" />
+            <span className="text-lg sm:text-2xl md:text-3xl font-heading font-bold text-amber-600 flex items-center gap-1 justify-center tabular-nums">
+              <Star className="w-4 h-4 sm:w-5 sm:h-5 fill-amber-500 text-amber-500" />
               <span>{sessionScore}</span>
             </span>
           </div>
 
-          <div className="h-8 w-px bg-amber-200 hidden sm:block" />
+          <div className="h-6 sm:h-8 w-px bg-amber-200" />
 
           {/* Progress bar towards next stage */}
-          <div className="hidden sm:block min-w-[130px]">
-            <div className="flex items-center justify-between text-[11px] font-bold text-slate-500 mb-1">
+          <div className="flex-1 sm:flex-none sm:min-w-[130px] max-w-[180px]">
+            <div className="flex items-center justify-between text-[11px] font-bold text-slate-500 mb-0.5 sm:mb-1 tabular-nums">
               <span>Stage {currentStageNum}/5</span>
               <span>{progressPercent}%</span>
             </div>
-            <div className="w-full bg-amber-200/60 rounded-full h-3 overflow-hidden p-0.5">
+            <div className="w-full bg-amber-200/60 rounded-full h-2.5 sm:h-3 overflow-hidden p-0.5">
               <div
                 className="bg-gradient-to-r from-amber-400 to-orange-400 h-full rounded-full transition-all duration-300"
                 style={{ width: `${progressPercent}%` }}
@@ -551,16 +553,18 @@ export const BubblePopGame: React.FC<BubblePopGameProps> = ({
         </div>
 
         {/* Right: Sound, Music & Restart controls */}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 sm:gap-2 order-2 sm:order-3 shrink-0">
           {/* Music Toggle */}
           <button
+            type="button"
             onClick={() => setIsMusicEnabled(!isMusicEnabled)}
-            className={`p-2.5 rounded-2xl border transition-colors cursor-pointer flex items-center justify-center ${
+            className={`min-h-[44px] min-w-[44px] rounded-2xl border transition-colors cursor-pointer flex items-center justify-center ${
               isMusicEnabled && stats.soundEnabled
                 ? 'bg-emerald-100 hover:bg-emerald-200 text-emerald-800 border-emerald-300'
                 : 'bg-slate-100 hover:bg-slate-200 text-slate-400 border-slate-300'
             }`}
             title={isMusicEnabled ? 'Music Playing' : 'Music Off'}
+            aria-label="Toggle music"
           >
             <Music className="w-5 h-5" />
           </button>
@@ -568,13 +572,15 @@ export const BubblePopGame: React.FC<BubblePopGameProps> = ({
           {/* Master Sound Toggle */}
           {onToggleSound && (
             <button
+              type="button"
               onClick={onToggleSound}
-              className={`p-2.5 rounded-2xl border transition-colors cursor-pointer flex items-center justify-center ${
+              className={`min-h-[44px] min-w-[44px] rounded-2xl border transition-colors cursor-pointer flex items-center justify-center ${
                 stats.soundEnabled
                   ? 'bg-amber-100 hover:bg-amber-200 text-amber-800 border-amber-300'
                   : 'bg-slate-100 hover:bg-slate-200 text-slate-400 border-slate-300'
               }`}
               title={stats.soundEnabled ? 'Sound On' : 'Sound Muted'}
+              aria-label="Toggle sound"
             >
               {stats.soundEnabled ? <Volume2 className="w-5 h-5" /> : <VolumeX className="w-5 h-5" />}
             </button>

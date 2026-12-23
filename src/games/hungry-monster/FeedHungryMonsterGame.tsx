@@ -942,30 +942,32 @@ export const FeedHungryMonsterGame: React.FC<FeedHungryMonsterGameProps> = ({
       )}
 
       {/* Top Navigation & Controls */}
-      <div className="flex flex-wrap items-center justify-between gap-2 mb-4 bg-white px-3.5 py-3 rounded-3xl shadow-sm border-2 border-amber-200">
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-3 sm:mb-4 bg-white px-3 sm:px-3.5 py-2.5 sm:py-3 rounded-3xl shadow-sm border-2 border-amber-200">
         <button
+          type="button"
           onClick={onBackToHub}
-          className="flex items-center gap-1.5 px-3.5 py-2 bg-amber-100 hover:bg-amber-200 text-amber-900 rounded-2xl font-bold text-sm transition-all cursor-pointer border border-amber-300"
+          className="min-h-[44px] flex items-center gap-1.5 px-3 sm:px-3.5 bg-amber-100 hover:bg-amber-200 text-amber-900 rounded-2xl font-bold text-sm transition-colors cursor-pointer border border-amber-300 shrink-0 whitespace-nowrap"
         >
           <ArrowLeft className="w-4 h-4" />
           <span className="hidden sm:inline">Back to Arcade</span>
-          <span className="sm:hidden">Arcade</span>
+          <span className="sm:hidden">Games</span>
         </button>
 
-        <div className="text-center">
-          <span className="text-[11px] font-bold text-teal-700 uppercase tracking-wider block">
+        <div className="text-center order-3 sm:order-2 w-full sm:w-auto min-w-0">
+          <span className="text-[11px] font-bold text-teal-700 uppercase tracking-wider block truncate">
             Level {currentLevel.level} of 10 · {currentLevel.title}
           </span>
-          <h1 className="text-lg sm:text-xl font-heading font-bold text-slate-800 flex items-center justify-center gap-1.5">
-            <span>👾</span>
-            <span>Feed the Hungry Monster</span>
+          <h1 className="text-base sm:text-xl font-heading font-bold text-slate-800 flex items-center justify-center gap-1.5 truncate">
+            <span aria-hidden="true">👾</span>
+            <span className="truncate">Feed the Hungry Monster</span>
           </h1>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 sm:gap-2 order-2 sm:order-3 shrink-0">
           <button
+            type="button"
             onClick={onToggleSound}
-            className="p-2 bg-amber-100 hover:bg-amber-200 text-amber-900 rounded-2xl transition-colors cursor-pointer border border-amber-300"
+            className="min-h-[44px] min-w-[44px] flex items-center justify-center bg-amber-100 hover:bg-amber-200 text-amber-900 rounded-2xl transition-colors cursor-pointer border border-amber-300"
             title={stats.soundEnabled ? 'Mute Sound' : 'Unmute Sound'}
             aria-label={stats.soundEnabled ? 'Mute Sound' : 'Unmute Sound'}
           >
@@ -977,18 +979,21 @@ export const FeedHungryMonsterGame: React.FC<FeedHungryMonsterGameProps> = ({
           </button>
 
           <button
+            type="button"
             onClick={onOpenStickers}
-            className="flex items-center gap-1 px-3 py-2 bg-yellow-300 hover:bg-yellow-400 text-yellow-900 rounded-2xl font-heading font-bold text-xs shadow-sm transition-transform hover:scale-105 cursor-pointer border border-yellow-400"
+            aria-label={`Open Stickers (${stats.earnedStickers.length})`}
+            className="min-h-[44px] flex items-center gap-1 px-3 bg-yellow-300 hover:bg-yellow-400 text-yellow-900 rounded-2xl font-heading font-bold text-xs shadow-sm transition-colors cursor-pointer border border-yellow-400 shrink-0"
           >
             <Star className="w-4 h-4 fill-yellow-700 text-yellow-700" />
-            <span>({stats.earnedStickers.length})</span>
+            <span className="tabular-nums">{stats.earnedStickers.length}</span>
           </button>
 
           <button
+            type="button"
             onClick={() => startLevel(currentLevelNum)}
             title="Restart Level"
             aria-label="Restart Level"
-            className="p-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-2xl transition-colors cursor-pointer border border-slate-300"
+            className="min-h-[44px] min-w-[44px] flex items-center justify-center bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-2xl transition-colors cursor-pointer border border-slate-300"
           >
             <RotateCcw className="w-4 h-4" />
           </button>
